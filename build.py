@@ -2,7 +2,7 @@
 """Writes the static pages from one shared header and footer. Run: python3 build.py"""
 import os
 
-V = '11'
+V = '12'
 
 MARK = '<img class="brand__mark" src="img/skga-logo.svg" alt="" width="40" height="40">'
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,7 +49,6 @@ HEAD = '''<!doctype html>
   <div class="wrap top__in">
     <a class="brand" href="index.html" aria-label="SKGA, hlavná stránka">
       @@MARK@@
-      <span class="brand__text"><b>SKGA</b><span>Slovenská golfová asociácia</span></span>
     </a>
 
     <nav class="nav" id="nav" aria-label="Hlavná navigácia">
@@ -78,7 +77,7 @@ FOOT = '''
 <footer class="foot" id="kontakt">
   <div class="wrap foot__lead">
     <p class="foot__big">Golf na Slovensku, <span>od prvého odpalu po reprezentáciu.</span></p>
-    <div class="brand brand--foot">@@MARK@@<span class="brand__text"><b>SKGA</b><span>Slovenská golfová asociácia</span></span></div>
+    <div class="brand brand--foot">@@MARK@@</div>
   </div>
   <div class="wrap foot__grid">
     <div>
