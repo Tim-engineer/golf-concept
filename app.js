@@ -88,19 +88,23 @@
     };
   }
 
+  // Each block runs only on the page that has its container
+  const on = (sel, fn) => { const el = $(sel); if (el) fn(el); };
+  const params = new URLSearchParams(location.search);
+
   // Theme
-  $('#themeBtn').addEventListener('click', () => {
+  on('#themeBtn', (btn) => btn.addEventListener('click', () => {
     const root = document.documentElement;
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     root.dataset.theme = dark ? 'light' : 'dark';
     try { localStorage.setItem('skga-theme', root.dataset.theme); } catch (e) {}
-  });
+  }));
 
   // Mobile menu
-  const nav = $('#nav'), menuBtn = $('#menuBtn');
-  const setMenu = (open) => { nav.classList.toggle('is-open', open); menuBtn.setAttribute('aria-expanded', open); };
-  menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
-  nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  on('#menuBtn', (menuBtn) => {
+    const nav = $('#nav');
+    menuBtn.addEventListener('click', () => menuBtn.setAttribute('aria-expanded', nav.classList.toggle('is-open')));
+  });
 
   // Tournament extras
   const CAP = { SKGA: 96, NGL: 120, Klub: 72 }, FEE = { SKGA: 60, NGL: 35, Klub: 45 }, FILL = [0.83, 0.55, 0.94, 0.4, 0.3, 0.68];
@@ -114,219 +118,242 @@
   });
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const next = sorted.find((t) => d(t.date) >= today) || sorted[0];
+  const upcoming = sorted.filter((t) => d(t.date) >= today);
+  const next = upcoming[0] || sorted[0];
+  const tourUrl = (t) => 'turnaj.html?id=' + t.i;
+  const courseUrl = (name) => 'ihriska.html?c=' + COURSES.findIndex((c) => c.name === name);
+  const mKey = (dt) => dt.getFullYear() + '-' + dt.getMonth();
   const tags = (t) => `<span class="tag tag--${t.type.toLowerCase()}">${t.type}</span>${t.open ? '<span class="tag tag--open">Prihlasovanie otvorené</span>' : ''}`;
   function capHtml(t) {
     if (!t.open) return `<span class="cap"><span>Prihlasovanie od ${fmtShort(new Date(d(t.date) - 30 * DAY))}</span></span>`;
     const free = t.cap - t.taken, low = free / t.cap < 0.15;
     return `<span class="cap${low ? ' cap--low' : ''}"><span class="cap__bar"><i style="width:${Math.round((t.taken / t.cap) * 100)}%"></i></span><span>${low ? 'Posledných' : 'Voľných'} ${free} z ${t.cap} miest</span></span>`;
   }
-
-  // Tournament detail
-  const dlg = $('#tourDlg');
-  function openTour(i) {
-    const t = sorted[i], dt = d(t.date);
-    const term = t.days > 1 ? `${fmtShort(dt)} – ${fmtDate(new Date(dt.getTime() + (t.days - 1) * DAY))}` : fmtDate(dt);
-    const act = t.open
-      ? '<button class="btn btn--accent" type="button" data-reg="Ukážka: prihláška by sa odoslala po prihlásení do účtu SKGA a miesto by sa vám podržalo 15 minút.">Prihlásiť sa</button>'
-      : '<button class="btn btn--primary" type="button" data-reg="Ukážka: v deň otvorenia prihlasovania by vám prišiel e-mail.">Pripomenúť otvorenie</button>';
-    $('#dlgBody').innerHTML = `<div class="sheet__top"><span class="tour__tags">${tags(t)}</span><button class="iconbtn" type="button" data-close aria-label="Zavrieť"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
-      <div><h2 id="dlgTitle">${esc(t.name)}</h2><p class="sheet__sub">${esc(t.course)}</p></div>
-      <dl class="facts">
-        <div><dt>Termín</dt><dd>${term}</dd></div>
-        <div><dt>Formát</dt><dd>${t.format} · ${t.rounds} ${plural(t.rounds, 'kolo', 'kolá', 'kôl')}</dd></div>
-        <div><dt>Štartovné</dt><dd>${t.fee} EUR</dd></div>
-        <div><dt>${t.open ? 'Uzávierka prihlášok' : 'Prihlasovanie od'}</dt><dd>${fmtDate(new Date(dt - (t.open ? 3 : 30) * DAY))}</dd></div>
-      </dl>
-      ${t.open ? capHtml(t) : ''}
-      <div class="sheet__act" id="dlgAct">${act}<a class="btn btn--ghost" href="#asociacia" data-close>Propozície</a></div>`;
-    dlg.showModal();
+  function tourRow(t) {
+    const dt = d(t.date);
+    return `<li><a class="tour${t.open ? ' tour--open' : ''}" href="${tourUrl(t)}">
+      <span class="tour__date"><b>${dt.getDate()}</b><span>${dt.toLocaleDateString('sk-SK', { weekday: 'short' })}</span></span>
+      <span class="tour__main"><span class="tour__tags">${tags(t)}</span><strong class="tour__name">${esc(t.name)}</strong><span class="tour__sub">${esc(t.course)} · ${t.days} ${plural(t.days, 'deň', 'dni', 'dní')} · ${t.rounds} ${plural(t.rounds, 'kolo', 'kolá', 'kôl')}</span></span>
+      ${capHtml(t)}
+      <span class="tour__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a></li>`;
   }
-  dlg.addEventListener('click', (e) => {
-    if (e.target === dlg || e.target.closest('[data-close]')) { dlg.close(); return; }
-    const reg = e.target.closest('[data-reg]');
-    if (reg) $('#dlgAct').innerHTML = `<p class="sheet__ok">${esc(reg.dataset.reg)}</p>`;
-  });
+  const monthHead = (dt) => `<li class="tours__m">${MONTHS_LONG[dt.getMonth()]} ${dt.getFullYear()}</li>`;
 
-  // Hero cards
-  const inDays = Math.round((d(next.date).setHours(0, 0, 0, 0) - today) / DAY);
-  const count = inDays < 0 ? fmtShort(d(next.date)) : inDays === 0 ? 'Dnes' : `O ${inDays} ${plural(inDays, 'deň', 'dni', 'dní')}`;
-  $('#nextEvent').innerHTML = `<span class="glass__top"><span class="tag tag--on">Najbližší turnaj</span><span class="count">${count}</span></span><strong class="glass__t">${esc(next.name)}</strong><span class="glass__p">${fmtDate(next.date)} · ${esc(next.course)}</span>${capHtml(next)}`;
-  $('#nextEvent').addEventListener('click', () => openTour(next.i));
-  $('#leader').innerHTML = '<span class="glass__top"><span class="tag tag--on">Rebríček · Muži</span><span class="count">Celý rebríček →</span></span>' +
-    RANKS['Muži'].slice(0, 3).map((r, i) => `<span class="lead-row"><i>${i + 1}</i><span><b>${esc(r[0])}</b><small>${esc(r[1])}</small></span><span class="lead-row__v">${fmtPts(r[4])}</span></span>`).join('');
+  // Home: next tournament, leaders, the three nearest events
+  on('#nextEvent', (el) => {
+    const inDays = Math.round((d(next.date).setHours(0, 0, 0, 0) - today) / DAY);
+    const count = inDays < 0 ? fmtShort(d(next.date)) : inDays === 0 ? 'Dnes' : `O ${inDays} ${plural(inDays, 'deň', 'dni', 'dní')}`;
+    el.href = tourUrl(next);
+    el.innerHTML = `<span class="glass__top"><span class="tag tag--on">Najbližší turnaj</span><span class="count">${count}</span></span><strong class="glass__t">${esc(next.name)}</strong><span class="glass__p">${fmtDate(next.date)} · ${esc(next.course)}</span>${capHtml(next)}`;
+  });
+  on('#leader', (el) => {
+    el.innerHTML = '<span class="glass__top"><span class="tag tag--on">Rebríček · Muži</span><span class="count">Celý rebríček →</span></span>' +
+      RANKS['Muži'].slice(0, 3).map((r, i) => `<span class="lead-row"><i>${i + 1}</i><span><b>${esc(r[0])}</b><small>${esc(r[1])}</small></span><span class="lead-row__v">${fmtPts(r[4])}</span></span>`).join('');
+  });
+  on('#homeTours', (el) => { el.innerHTML = (upcoming.length ? upcoming : sorted).slice(0, 3).map(tourRow).join(''); });
 
   // One search for players, tournaments and courses
-  const findQ = $('#findQ'), findOut = $('#findOut');
-  function renderFind() {
-    const q = fold(findQ.value.trim());
-    if (q.length < 2) { findOut.hidden = true; return; }
-    const players = MEMBERS.filter((m) => fold(m[0] + ' ' + m[1]).includes(q) || fold(m[2]).startsWith(q)).slice(0, 4);
-    const tours = sorted.filter((t) => fold(t.name + ' ' + t.course + ' ' + t.type).includes(q)).slice(0, 4);
-    const courses = COURSES.map((c, i) => [c, i]).filter(([c]) => fold(c.name + ' ' + c.region).includes(q)).slice(0, 4);
-    const html =
-      (players.length ? '<p class="find__g">Hráči a HCP</p>' + players.map((m) => `<div class="hit"><b>${esc(m[0])} ${esc(m[1])}</b><small>${esc(m[2])} · ${esc(m[4])}</small><span class="hit__v">HCP ${fmtHcp(m[3])}</span></div>`).join('') : '') +
-      (tours.length ? '<p class="find__g">Turnaje</p>' + tours.map((t) => `<button class="hit" type="button" data-t="${t.i}"><b>${esc(t.name)}</b><small>${fmtDate(t.date)} · ${esc(t.course)}</small><span class="hit__v">${t.open ? 'Otvorené' : t.type}</span></button>`).join('') : '') +
-      (courses.length ? '<p class="find__g">Ihriská</p>' + courses.map(([c, i]) => `<button class="hit" type="button" data-c="${i}"><b>${esc(c.name)}</b><small>${esc(c.region)}</small><span class="hit__v">${c.holes} jamiek</span></button>`).join('') : '');
-    findOut.innerHTML = html || '<p class="find__none">Nič sme nenašli. Skúste priezvisko, členské číslo SK00000, názov turnaja alebo ihriska.</p>';
-    findOut.hidden = false;
-  }
-  findQ.addEventListener('input', renderFind);
-  findQ.addEventListener('focus', renderFind);
-  $('#find').addEventListener('submit', (e) => e.preventDefault());
-  findOut.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-t]'), c = e.target.closest('[data-c]');
-    if (t) { findOut.hidden = true; openTour(Number(t.dataset.t)); }
-    if (c) {
-      findOut.hidden = true;
-      holesF = 'Všetky'; picked = Number(c.dataset.c);
-      courseChips(); renderCourses();
-      $('#kde-hrat').scrollIntoView();
+  on('#findQ', (findQ) => {
+    const findOut = $('#findOut');
+    function renderFind() {
+      const q = fold(findQ.value.trim());
+      if (q.length < 2) { findOut.hidden = true; return; }
+      const players = MEMBERS.filter((m) => fold(m[0] + ' ' + m[1]).includes(q) || fold(m[2]).startsWith(q)).slice(0, 4);
+      const tours = sorted.filter((t) => fold(t.name + ' ' + t.type).includes(q)).slice(0, 4);
+      const courses = COURSES.map((c, i) => [c, i]).filter(([c]) => fold(c.name + ' ' + c.region).includes(q)).slice(0, 4);
+      const html =
+        (players.length ? '<p class="find__g">Hráči a HCP</p>' + players.map((m) => `<div class="hit"><b>${esc(m[0])} ${esc(m[1])}</b><small>${esc(m[2])} · ${esc(m[4])}</small><span class="hit__v">HCP ${fmtHcp(m[3])}</span></div>`).join('') : '') +
+        (tours.length ? '<p class="find__g">Turnaje</p>' + tours.map((t) => `<a class="hit" href="${tourUrl(t)}"><b>${esc(t.name)}</b><small>${fmtDate(t.date)} · ${esc(t.course)}</small><span class="hit__v">${t.open ? 'Otvorené' : t.type}</span></a>`).join('') : '') +
+        (courses.length ? '<p class="find__g">Ihriská</p>' + courses.map(([c, i]) => `<a class="hit" href="ihriska.html?c=${i}"><b>${esc(c.name)}</b><small>${esc(c.region)}</small><span class="hit__v">${c.holes} jamiek</span></a>`).join('') : '');
+      findOut.innerHTML = html || '<p class="find__none">Nič sme nenašli. Skúste priezvisko, členské číslo SK00000, názov turnaja alebo ihriska.</p>';
+      findOut.hidden = false;
     }
-  });
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('#find')) findOut.hidden = true;
-    const tryBtn = e.target.closest('.try');
-    if (tryBtn) { findQ.value = tryBtn.textContent; findQ.focus({ preventScroll: true }); renderFind(); }
-    if (e.target.closest('a[href="#find"]')) {
-      e.preventDefault();
-      window.scrollTo({ top: 0 });
-      findQ.focus({ preventScroll: true });
-    }
+    findQ.addEventListener('input', renderFind);
+    findQ.addEventListener('focus', renderFind);
+    $('#find').addEventListener('submit', (e) => e.preventDefault());
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#find')) findOut.hidden = true;
+      const tryBtn = e.target.closest('.try');
+      if (tryBtn) { findQ.value = tryBtn.textContent; findQ.focus({ preventScroll: true }); renderFind(); }
+      if (e.target.closest('a[href$="#find"]')) {
+        e.preventDefault();
+        window.scrollTo({ top: 0 });
+        findQ.focus({ preventScroll: true });
+      }
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') findOut.hidden = true; });
+    if (location.hash === '#find') findQ.focus({ preventScroll: true });
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { findOut.hidden = true; }
-    if (e.key === '/' && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); findQ.focus(); }
+    if (e.key !== '/' || /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+    e.preventDefault();
+    const q = $('#findQ');
+    if (q) q.focus(); else location.href = 'index.html#find';
   });
 
   // News
-  let newsCat = 'Všetky';
-  function renderNews() {
-    const list = NEWS.filter((n) => newsCat === 'Všetky' || n.cat === newsCat);
-    $('#newsGrid').innerHTML = list.map((n, i) => {
-      const meta = `<div class="story__meta"><span class="tag">${esc(n.cat)}</span><time datetime="${n.date}">${fmtDate(n.date)}</time></div>`;
-      return i === 0
-        ? `<a class="story story--lead" href="#aktuality"><div class="story__art" data-k="${d(n.date).getDate()}.${d(n.date).getMonth() + 1}."></div>${meta}<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></a>`
-        : `<a class="story story--row" href="#aktuality">${meta}<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></a>`;
-    }).join('');
-  }
-  chips($('#newsChips'), ['Všetky', ...new Set(NEWS.map((n) => n.cat))], newsCat, (c) => { newsCat = c; renderNews(); });
-  renderNews();
+  on('#newsGrid', (grid) => {
+    const limit = Number(grid.dataset.limit) || NEWS.length;
+    let newsCat = 'Všetky';
+    function renderNews() {
+      const list = NEWS.filter((n) => newsCat === 'Všetky' || n.cat === newsCat).slice(0, limit);
+      grid.innerHTML = list.map((n, i) => {
+        const meta = `<div class="story__meta"><span class="tag">${esc(n.cat)}</span><time datetime="${n.date}">${fmtDate(n.date)}</time></div>`;
+        return i === 0
+          ? `<a class="story story--lead" href="aktuality.html"><div class="story__art" data-k="${d(n.date).getDate()}.${d(n.date).getMonth() + 1}."></div>${meta}<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></a>`
+          : `<a class="story story--row" href="aktuality.html">${meta}<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></a>`;
+      }).join('');
+    }
+    on('#newsChips', (el) => chips(el, ['Všetky', ...new Set(NEWS.map((n) => n.cat))], newsCat, (c) => { newsCat = c; renderNews(); }));
+    renderNews();
+  });
 
-  // Tournaments: twelve months from the first event
-  const tf = { type: 'Všetky', month: null, q: '', all: false };
-  const mKey = (dt) => dt.getFullYear() + '-' + dt.getMonth();
-  const first = d(sorted[0].date);
-  const SEASON = MONTHS.map((_, k) => new Date(first.getFullYear(), first.getMonth() + k, 1, 12));
-  function renderSeason() {
-    const counts = SEASON.map((m) => sorted.filter((t) => mKey(d(t.date)) === mKey(m)).length);
-    $('#season').innerHTML =
-      '<div class="season__label season__head">Mesiac</div>' + SEASON.map((m) => `<div class="season__head">${MONTHS[m.getMonth()]}</div>`).join('') +
-      '<div class="season__label">Turnaje</div>' + SEASON.map((m, k) => `<button class="season__m" type="button" data-m="${mKey(m)}" data-n="${counts[k]}" aria-pressed="${tf.month === mKey(m)}" aria-label="${MONTHS_LONG[m.getMonth()]} ${m.getFullYear()}, turnajov: ${counts[k]}" ${counts[k] ? '' : 'disabled'}>${counts[k] || '·'}</button>`).join('');
-  }
-  function renderTours() {
-    const q = fold(tf.q);
-    const list = sorted.filter((t) =>
-      (tf.type === 'Všetky' || t.type === tf.type) &&
-      (tf.month === null || mKey(d(t.date)) === tf.month) &&
-      (!q || fold(t.name + ' ' + t.course).includes(q)));
-    const filtered = tf.type !== 'Všetky' || tf.month !== null || q;
-    const shown = tf.all || filtered ? list : list.slice(0, 6);
-    $('#tourMore').hidden = shown.length === list.length;
-    $('#tourMore').textContent = `Zobraziť všetkých ${list.length} turnajov`;
-    let last = '';
-    $('#tourList').innerHTML = shown.map((t) => {
-      const dt = d(t.date);
-      const head = mKey(dt) !== last ? `<li class="tours__m">${MONTHS_LONG[dt.getMonth()]} ${dt.getFullYear()}</li>` : '';
-      last = mKey(dt);
-      return `${head}<li><button class="tour${t.open ? ' tour--open' : ''}" type="button" data-t="${t.i}">
-        <span class="tour__date"><b>${dt.getDate()}</b><span>${dt.toLocaleDateString('sk-SK', { weekday: 'short' })}</span></span>
-        <span class="tour__main"><span class="tour__tags">${tags(t)}</span><strong class="tour__name">${esc(t.name)}</strong><span class="tour__sub">${esc(t.course)} · ${t.days} ${plural(t.days, 'deň', 'dni', 'dní')} · ${t.rounds} ${plural(t.rounds, 'kolo', 'kolá', 'kôl')}</span></span>
-        ${capHtml(t)}
-        <span class="tour__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      </button></li>`;
-    }).join('');
-    $('#tourEmpty').hidden = list.length > 0;
-  }
-  $('#season').addEventListener('click', (e) => {
-    const b = e.target.closest('.season__m');
-    if (!b || b.disabled) return;
-    tf.month = tf.month === b.dataset.m ? null : b.dataset.m;
-    renderSeason(); renderTours();
-  });
-  $('#tourList').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-t]');
-    if (b) openTour(Number(b.dataset.t));
-  });
-  const tourChips = () => chips($('#tourChips'), ['Všetky', 'SKGA', 'NGL', 'Klub'], tf.type, (c) => { tf.type = c; renderTours(); });
-  $('#tourSearch').addEventListener('input', (e) => { tf.q = e.target.value; renderTours(); });
-  $('#tourMore').addEventListener('click', () => { tf.all = true; renderTours(); });
-  $('#tourReset').addEventListener('click', () => {
-    tf.type = 'Všetky'; tf.month = null; tf.q = ''; $('#tourSearch').value = '';
+  // Tournament calendar: twelve months from the first event
+  on('#tourList', (listEl) => {
+    const tf = { type: 'Všetky', month: null, q: params.get('q') || '' };
+    const first = d(sorted[0].date);
+    const SEASON = MONTHS.map((_, k) => new Date(first.getFullYear(), first.getMonth() + k, 1, 12));
+    $('#tourSearch').value = tf.q;
+    function renderSeason() {
+      const counts = SEASON.map((m) => sorted.filter((t) => mKey(d(t.date)) === mKey(m)).length);
+      $('#season').innerHTML =
+        '<div class="season__label season__head">Mesiac</div>' + SEASON.map((m) => `<div class="season__head">${MONTHS[m.getMonth()]}</div>`).join('') +
+        '<div class="season__label">Turnaje</div>' + SEASON.map((m, k) => `<button class="season__m" type="button" data-m="${mKey(m)}" data-n="${counts[k]}" aria-pressed="${tf.month === mKey(m)}" aria-label="${MONTHS_LONG[m.getMonth()]} ${m.getFullYear()}, turnajov: ${counts[k]}" ${counts[k] ? '' : 'disabled'}>${counts[k] || '·'}</button>`).join('');
+    }
+    function renderTours() {
+      const q = fold(tf.q);
+      const list = sorted.filter((t) =>
+        (tf.type === 'Všetky' || t.type === tf.type) &&
+        (tf.month === null || mKey(d(t.date)) === tf.month) &&
+        (!q || fold(t.name + ' ' + t.course).includes(q)));
+      let last = '';
+      listEl.innerHTML = list.map((t) => {
+        const dt = d(t.date), head = mKey(dt) !== last ? monthHead(dt) : '';
+        last = mKey(dt);
+        return head + tourRow(t);
+      }).join('');
+      $('#tourEmpty').hidden = list.length > 0;
+    }
+    $('#season').addEventListener('click', (e) => {
+      const b = e.target.closest('.season__m');
+      if (!b || b.disabled) return;
+      tf.month = tf.month === b.dataset.m ? null : b.dataset.m;
+      renderSeason(); renderTours();
+    });
+    const tourChips = () => chips($('#tourChips'), ['Všetky', 'SKGA', 'NGL', 'Klub'], tf.type, (c) => { tf.type = c; renderTours(); });
+    $('#tourSearch').addEventListener('input', (e) => { tf.q = e.target.value; renderTours(); });
+    $('#tourReset').addEventListener('click', () => {
+      tf.type = 'Všetky'; tf.month = null; tf.q = ''; $('#tourSearch').value = '';
+      tourChips(); renderSeason(); renderTours();
+    });
     tourChips(); renderSeason(); renderTours();
   });
-  tourChips(); renderSeason(); renderTours();
+
+  // Tournament page
+  on('#tourPage', (page) => {
+    const t = sorted[Number(params.get('id'))], head = $('#tourHead');
+    const crumbs = '<p class="crumbs"><a href="index.html">Domov</a><span>/</span><a href="turnaje.html">Turnaje</a></p>';
+    if (!params.has('id') || !t) {
+      head.innerHTML = crumbs + '<h1>Turnaj sme nenašli</h1>';
+      page.innerHTML = '<p class="empty">Odkaz je neplatný. <a href="turnaje.html">Otvoriť kalendár turnajov</a></p>';
+      return;
+    }
+    const dt = d(t.date), end = new Date(dt.getTime() + (t.days - 1) * DAY);
+    const term = t.days > 1 ? `${fmtShort(dt)} – ${fmtDate(end)}` : fmtDate(dt);
+    document.title = t.name + ' – SKGA (koncept)';
+    head.innerHTML = `${crumbs}<span class="tour__tags">${tags(t)}</span><h1>${esc(t.name)}</h1><p class="phead__note">${term} · <a href="${courseUrl(t.course)}">${esc(t.course)}</a></p>`;
+    const days = Array.from({ length: t.days }, (_, k) => {
+      const day = new Date(dt.getTime() + k * DAY);
+      const what = t.rounds > t.days ? (k === t.days - 1 ? 'Semifinále a finále' : 'Vyraďovacie kolá') : `${k + 1}. kolo`;
+      return `<li><b>${day.toLocaleDateString('sk-SK', { weekday: 'short' })} ${fmtShort(day)}</b><span>${what}${k === t.days - 1 ? ' · vyhlásenie výsledkov' : ''}</span><i>Štart 8:00</i></li>`;
+    }).join('');
+    const act = t.open
+      ? '<button class="btn btn--accent" type="button" data-reg="Ukážka: prihláška by sa odoslala po prihlásení do účtu SKGA a miesto by sa vám podržalo 15 minút.">Prihlásiť sa</button>'
+      : '<button class="btn btn--primary" type="button" data-reg="Ukážka: v deň otvorenia prihlasovania by vám prišiel e-mail.">Pripomenúť otvorenie</button>';
+    const prev = sorted[t.i - 1], nxt = sorted[t.i + 1];
+    page.innerHTML = `<div class="detail__main">
+        <dl class="facts">
+          <div><dt>Termín</dt><dd>${term}</dd></div>
+          <div><dt>Formát</dt><dd>${t.format} · ${t.rounds} ${plural(t.rounds, 'kolo', 'kolá', 'kôl')}</dd></div>
+          <div><dt>Štartovné</dt><dd>${t.fee} EUR</dd></div>
+          <div><dt>${t.open ? 'Uzávierka prihlášok' : 'Prihlasovanie od'}</dt><dd>${fmtDate(new Date(dt - (t.open ? 3 : 30) * DAY))}</dd></div>
+        </dl>
+        <div><h2>Program</h2><ul class="days">${days}</ul></div>
+        <div><h2>Ihrisko</h2><a class="place" href="${courseUrl(t.course)}"><b>${esc(t.course)}</b><span>Zobraziť na mape ihrísk →</span></a></div>
+        <nav class="pager" aria-label="Ďalšie turnaje">
+          ${prev ? `<a href="${tourUrl(prev)}"><small>← Predchádzajúci</small><b>${esc(prev.name)}</b></a>` : '<span></span>'}
+          ${nxt ? `<a class="pager__next" href="${tourUrl(nxt)}"><small>Nasledujúci →</small><b>${esc(nxt.name)}</b></a>` : ''}
+        </nav>
+      </div>
+      <aside class="detail__side">
+        <h2>${t.open ? 'Prihlasovanie je otvorené' : 'Prihlasovanie ešte nie je otvorené'}</h2>
+        ${capHtml(t)}
+        <div class="detail__act" id="tourAct">${act}<a class="btn btn--ghost" href="asociacia.html">Propozície</a></div>
+      </aside>`;
+    page.addEventListener('click', (e) => {
+      const reg = e.target.closest('[data-reg]');
+      if (reg) $('#tourAct').innerHTML = `<p class="detail__ok">${esc(reg.dataset.reg)}</p>`;
+    });
+  });
 
   // Rankings: podium for the top three, table for the rest
-  const MOVES = [0, 1, -1, 2, 0, -2, 1];
-  const move = (i) => (MOVES[i] > 0 ? `<span class="mv mv--up">▲ ${MOVES[i]}</span>` : MOVES[i] < 0 ? `<span class="mv">▼ ${-MOVES[i]}</span>` : '<span class="mv">–</span>');
-  let rankCat = Object.keys(RANKS)[0];
-  function renderRank() {
-    $('#rankTabs').innerHTML = Object.keys(RANKS).map((k) => `<button class="tab" type="button" role="tab" aria-selected="${k === rankCat}">${k}</button>`).join('');
-    const rows = RANKS[rankCat], top = rows[0][4];
-    $('#podium').innerHTML = rows.slice(0, 3).map((r, i) => `<div class="pod pod--${i + 1}"><div class="pod__top"><span class="pod__n">${i + 1}</span>${move(i)}</div><div><b>${esc(r[0])}</b><small>${esc(r[1])} · HCP ${fmtHcp(r[3])}</small></div><span class="pod__pts">${fmtPts(r[4])}<small>bodov · ${r[2]} turnajov</small></span></div>`).join('');
-    $('#rankTable tbody').innerHTML = rows.slice(3).map((r, i) => `<tr><td class="num">${i + 4}</td><td class="num">${move(i + 3)}</td><td class="who">${esc(r[0])}</td><td class="club">${esc(r[1])}</td><td class="num">${r[2]}</td><td class="num">${fmtHcp(r[3])}</td><td class="num pts">${fmtPts(r[4])}<i style="width:${Math.round((r[4] / top) * 100)}%"></i></td></tr>`).join('');
-  }
-  $('#rankTabs').addEventListener('click', (e) => {
-    const b = e.target.closest('.tab');
-    if (b) { rankCat = b.textContent; renderRank(); }
+  on('#rankTabs', (tabs) => {
+    const MOVES = [0, 1, -1, 2, 0, -2, 1];
+    const move = (i) => (MOVES[i] > 0 ? `<span class="mv mv--up">▲ ${MOVES[i]}</span>` : MOVES[i] < 0 ? `<span class="mv">▼ ${-MOVES[i]}</span>` : '<span class="mv">–</span>');
+    let rankCat = Object.keys(RANKS)[0];
+    function renderRank() {
+      tabs.innerHTML = Object.keys(RANKS).map((k) => `<button class="tab" type="button" role="tab" aria-selected="${k === rankCat}">${k}</button>`).join('');
+      const rows = RANKS[rankCat], top = rows[0][4];
+      $('#podium').innerHTML = rows.slice(0, 3).map((r, i) => `<div class="pod pod--${i + 1}"><div class="pod__top"><span class="pod__n">${i + 1}</span>${move(i)}</div><div><b>${esc(r[0])}</b><small>${esc(r[1])} · HCP ${fmtHcp(r[3])}</small></div><span class="pod__pts">${fmtPts(r[4])}<small>bodov · ${r[2]} turnajov</small></span></div>`).join('');
+      $('#rankTable tbody').innerHTML = rows.slice(3).map((r, i) => `<tr><td class="num">${i + 4}</td><td class="num">${move(i + 3)}</td><td class="who">${esc(r[0])}</td><td class="club">${esc(r[1])}</td><td class="num">${r[2]}</td><td class="num">${fmtHcp(r[3])}</td><td class="num pts">${fmtPts(r[4])}<i style="width:${Math.round((r[4] / top) * 100)}%"></i></td></tr>`).join('');
+    }
+    tabs.addEventListener('click', (e) => {
+      const b = e.target.closest('.tab');
+      if (b) { rankCat = b.textContent; renderRank(); }
+    });
+    renderRank();
   });
-  renderRank();
 
-  // Courses and map
-  const W = 800, H = 420, B = { w: 16.75, e: 22.65, n: 49.68, s: 47.68 };
-  const px = (lon, lat) => [((lon - B.w) / (B.e - B.w)) * W, ((B.n - lat) / (B.n - B.s)) * H];
-  const OUTLINE = [[16.85, 48.4], [16.95, 48.6], [17.2, 48.87], [17.55, 48.82], [17.9, 48.93], [18.1, 49.1], [18.35, 49.32], [18.55, 49.5], [18.85, 49.52], [19.2, 49.4], [19.45, 49.6], [19.8, 49.4], [19.9, 49.2], [20.2, 49.35], [20.6, 49.4], [21.0, 49.42], [21.5, 49.42], [22.0, 49.35], [22.55, 49.08], [22.4, 48.9], [22.15, 48.4], [21.75, 48.35], [21.45, 48.57], [21.1, 48.5], [20.8, 48.57], [20.5, 48.53], [20.3, 48.27], [19.9, 48.13], [19.5, 48.2], [19.0, 48.07], [18.8, 47.83], [18.3, 47.74], [17.8, 47.75], [17.3, 47.99], [17.15, 48.0], [17.07, 48.14], [16.95, 48.25]];
-  const CITIES = [['Bratislava', 17.11, 48.15, -6, 22], ['Žilina', 18.74, 49.22, 8, 4], ['Banská Bystrica', 19.15, 48.74, 8, 16], ['Košice', 21.26, 48.72, 10, 18], ['Poprad', 20.3, 49.06, 10, 16]];
-  let holesF = 'Všetky', picked = COURSES.findIndex((c) => c.name.startsWith('Penati'));
-  const holesOk = (c) => holesF === 'Všetky' || (holesF === '9 jamiek' ? c.holes === 9 : c.holes >= 18);
+  // Courses and map; ?c=N opens a course
+  on('#map', (map) => {
+    const W = 800, H = 420, B = { w: 16.75, e: 22.65, n: 49.68, s: 47.68 };
+    const px = (lon, lat) => [((lon - B.w) / (B.e - B.w)) * W, ((B.n - lat) / (B.n - B.s)) * H];
+    const OUTLINE = [[16.85, 48.4], [16.95, 48.6], [17.2, 48.87], [17.55, 48.82], [17.9, 48.93], [18.1, 49.1], [18.35, 49.32], [18.55, 49.5], [18.85, 49.52], [19.2, 49.4], [19.45, 49.6], [19.8, 49.4], [19.9, 49.2], [20.2, 49.35], [20.6, 49.4], [21.0, 49.42], [21.5, 49.42], [22.0, 49.35], [22.55, 49.08], [22.4, 48.9], [22.15, 48.4], [21.75, 48.35], [21.45, 48.57], [21.1, 48.5], [20.8, 48.57], [20.5, 48.53], [20.3, 48.27], [19.9, 48.13], [19.5, 48.2], [19.0, 48.07], [18.8, 47.83], [18.3, 47.74], [17.8, 47.75], [17.3, 47.99], [17.15, 48.0], [17.07, 48.14], [16.95, 48.25]];
+    const CITIES = [['Bratislava', 17.11, 48.15, -6, 22], ['Žilina', 18.74, 49.22, 8, 4], ['Banská Bystrica', 19.15, 48.74, 8, 16], ['Košice', 21.26, 48.72, 10, 18], ['Poprad', 20.3, 49.06, 10, 16]];
+    const asked = params.has('c') ? Number(params.get('c')) : -1;
+    let holesF = 'Všetky', picked = COURSES[asked] ? asked : COURSES.findIndex((c) => c.name.startsWith('Penati'));
+    const holesOk = (c) => holesF === 'Všetky' || (holesF === '9 jamiek' ? c.holes === 9 : c.holes >= 18);
 
-  function renderCourses() {
-    const land = OUTLINE.map((p, i) => (i ? 'L' : 'M') + px(p[0], p[1]).map((n) => n.toFixed(1)).join(' ')).join(' ') + 'Z';
-    $('#map').innerHTML = `<path class="map__land" d="${land}"/>` +
-      CITIES.map((c) => { const [x, y] = px(c[1], c[2]); return `<text class="map__city" x="${x + c[3]}" y="${y + c[4]}">${c[0]}</text>`; }).join('') +
-      COURSES.map((c, i) => { const [x, y] = px(c.lon, c.lat); return `<g class="map__pin${i === picked ? ' is-on' : ''}${holesOk(c) ? '' : ' is-dim'}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(c.name)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === picked ? 11 : 7}"/></g>`; }).join('');
-    $('#courseList').innerHTML = COURSES.map((c, i) => holesOk(c) ? `<li><button class="course${i === picked ? ' is-on' : ''}" type="button" data-i="${i}"><b>${esc(c.name)}</b><i>${c.holes}</i><small>${esc(c.region)}</small></button></li>` : '').join('');
-    const c = COURSES[picked];
-    $('#courseDetail').innerHTML = `<div><h3>${esc(c.name)}</h3><p>${esc(c.region)} · Slovenská republika</p></div><dl class="map__facts"><div><dt>Jamky</dt><dd>${c.holes}</dd></div><div><dt>Par</dt><dd>${c.par}</dd></div></dl><a class="btn btn--sm btn--primary" href="#kde-hrat">Detail ihriska</a>`;
-  }
-  function pick(e) {
-    const el = e.target.closest('[data-i]');
-    if (!el || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
-    e.preventDefault();
-    picked = Number(el.dataset.i);
-    renderCourses();
-  }
-  $('#map').addEventListener('click', pick);
-  $('#map').addEventListener('keydown', pick);
-  $('#courseList').addEventListener('click', pick);
-  const courseChips = () => chips($('#courseChips'), ['Všetky', '9 jamiek', '18 a viac'], holesF, (c) => {
-    holesF = c;
-    if (!holesOk(COURSES[picked])) picked = COURSES.findIndex(holesOk);
+    function renderCourses() {
+      const land = OUTLINE.map((p, i) => (i ? 'L' : 'M') + px(p[0], p[1]).map((n) => n.toFixed(1)).join(' ')).join(' ') + 'Z';
+      map.innerHTML = `<path class="map__land" d="${land}"/>` +
+        CITIES.map((c) => { const [x, y] = px(c[1], c[2]); return `<text class="map__city" x="${x + c[3]}" y="${y + c[4]}">${c[0]}</text>`; }).join('') +
+        COURSES.map((c, i) => { const [x, y] = px(c.lon, c.lat); return `<g class="map__pin${i === picked ? ' is-on' : ''}${holesOk(c) ? '' : ' is-dim'}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(c.name)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === picked ? 11 : 7}"/></g>`; }).join('');
+      $('#courseList').innerHTML = COURSES.map((c, i) => holesOk(c) ? `<li><button class="course${i === picked ? ' is-on' : ''}" type="button" data-i="${i}"><b>${esc(c.name)}</b><i>${c.holes}</i><small>${esc(c.region)}</small></button></li>` : '').join('');
+      const c = COURSES[picked], n = sorted.filter((t) => t.course === c.name).length;
+      const link = n ? `<a class="btn btn--sm btn--primary" href="turnaje.html?q=${encodeURIComponent(c.name)}">${n} ${plural(n, 'turnaj', 'turnaje', 'turnajov')} na ihrisku</a>` : '';
+      $('#courseDetail').innerHTML = `<div><h3>${esc(c.name)}</h3><p>${esc(c.region)} · Slovenská republika</p></div><dl class="map__facts"><div><dt>Jamky</dt><dd>${c.holes}</dd></div><div><dt>Par</dt><dd>${c.par}</dd></div></dl>${link}`;
+    }
+    function pick(e) {
+      const el = e.target.closest('[data-i]');
+      if (!el || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      picked = Number(el.dataset.i);
+      try { history.replaceState(null, '', '?c=' + picked); } catch (err) {}
+      renderCourses();
+    }
+    map.addEventListener('click', pick);
+    map.addEventListener('keydown', pick);
+    $('#courseList').addEventListener('click', pick);
+    chips($('#courseChips'), ['Všetky', '9 jamiek', '18 a viac'], holesF, (c) => {
+      holesF = c;
+      if (!holesOk(COURSES[picked])) picked = COURSES.findIndex(holesOk);
+      renderCourses();
+    });
     renderCourses();
   });
-  courseChips(); renderCourses();
 
   // Partners
-  $('#partners').innerHTML = PARTNERS.map((p) => `<li><small>${esc(p[0])}</small>${esc(p[1])}</li>`).join('');
-
-  // Mark the section in view in both navigations
-  const links = document.querySelectorAll('.nav a, .tabbar a');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
-      if (!en.isIntersecting) return;
-      links.forEach((a) => (a.getAttribute('href') === '#' + en.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    }), { rootMargin: '-45% 0px -50% 0px' });
-    document.querySelectorAll('main > section[id]').forEach((s) => io.observe(s));
-  }
+  on('#partners', (el) => { el.innerHTML = PARTNERS.map((p) => `<li><small>${esc(p[0])}</small>${esc(p[1])}</li>`).join(''); });
 })();

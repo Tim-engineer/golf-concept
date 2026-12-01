@@ -17,14 +17,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <a class="skip" href="#main">Preskočiť na obsah</a>
 
 <header class="top" id="top">
   <div class="wrap top__in">
-    <a class="brand" href="#top" aria-label="SKGA, hlavná stránka">
+    <a class="brand" href="index.html" aria-label="SKGA, hlavná stránka">
       <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
         <circle cx="20" cy="20" r="19" fill="var(--inv)"/>
         <circle cx="20" cy="20" r="14.5" fill="none" stroke="var(--on-inv)" stroke-opacity=".35" stroke-width="1"/>
@@ -36,16 +36,15 @@
     </a>
 
     <nav class="nav" id="nav" aria-label="Hlavná navigácia">
-      <a href="#aktuality">Aktuality</a>
-      <a href="#turnaje">Turnaje</a>
-      <a href="#rebricky">Rebríčky</a>
-      <a href="#kde-hrat">Kde hrať</a>
-      <a href="#mladez">Mládež</a>
-      <a href="#asociacia">SKGA</a>
+      <a href="aktuality.html">Aktuality</a>
+      <a href="turnaje.html">Turnaje</a>
+      <a href="rebricky.html">Rebríčky</a>
+      <a href="ihriska.html">Ihriská</a>
+      <a href="asociacia.html">Asociácia</a>
     </nav>
 
     <div class="top__actions">
-      <a class="btn btn--ghost btn--sm hide-s" href="#find">Overiť HCP</a>
+      <a class="btn btn--ghost btn--sm hide-s" href="index.html#find">Overiť HCP</a>
       <button class="iconbtn" id="themeBtn" type="button" aria-label="Prepnúť svetlý alebo tmavý režim">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A7 7 0 0 1 12.400 3z" fill="currentColor"/></svg>
       </button>
@@ -59,12 +58,11 @@
 
 <main id="main">
 
-<!-- Hero -->
 <section class="hero" id="uvod">
   <div class="wrap hero__in">
     <div class="hero__copy">
       <p class="eyebrow eyebrow--on">Sezóna 2027 · 31 klubov · 9 412 registrovaných hráčov</p>
-      <h1>Slovenský golf.<br>Všetko na jednej <em>karte</em>.</h1>
+      <h1>Slovenský golf<br>na jednom <em>mieste</em>.</h1>
       <form class="find" id="find" role="search" autocomplete="off">
         <div class="find__box">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm9 2l-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -78,102 +76,35 @@
     </div>
 
     <div class="hero__side">
-      <button class="glass" type="button" id="nextEvent"></button>
-      <a class="glass" href="#rebricky" id="leader"></a>
+      <a class="glass" href="turnaje.html" id="nextEvent"></a>
+      <a class="glass" href="rebricky.html" id="leader"></a>
     </div>
   </div>
 </section>
 
-<!-- Quick links -->
-<section class="quick" aria-label="Rýchle odkazy">
-  <div class="wrap quick__grid">
-    <a class="quick__item" href="#turnaje"><span class="quick__k">01</span><b>Prihlásiť sa na turnaj</b><span>Otvorené prihlasovanie na 6 turnajov</span></a>
-    <a class="quick__item" href="#rebricky"><span class="quick__k">02</span><b>Rebríčky</b><span>Aktualizované každý pondelok</span></a>
-    <a class="quick__item" href="#kde-hrat"><span class="quick__k">03</span><b>Kde hrať</b><span>13 ihrísk v 7 krajoch</span></a>
-    <a class="quick__item" href="#caddie"><span class="quick__k">04</span><b>SKGA Caddie</b><span>Skóre, štatistiky a HCP v mobile</span></a>
+<section class="sec sec--band">
+  <div class="wrap">
+    <div class="sec__head">
+      <div><p class="eyebrow">Turnaje</p><h2>Najbližšie na programe</h2></div>
+      <a class="btn btn--ghost" href="turnaje.html">Celý kalendár</a>
+    </div>
+    <ul class="tours" id="homeTours"></ul>
   </div>
 </section>
 
-<!-- News -->
-<section class="sec" id="aktuality">
+<section class="sec">
   <div class="wrap">
     <div class="sec__head">
       <div><p class="eyebrow">Aktuality</p><h2>Čo je nové na fairwayi</h2></div>
-      <div class="chips" id="newsChips" role="group" aria-label="Filter aktualít"></div>
+      <a class="btn btn--ghost" href="aktuality.html">Všetky aktuality</a>
     </div>
-    <div class="news" id="newsGrid"></div>
+    <div class="news" id="newsGrid" data-limit="4"></div>
   </div>
 </section>
 
-<!-- Tournaments -->
-<section class="sec sec--band" id="turnaje">
-  <div class="wrap">
-    <div class="sec__head">
-      <div><p class="eyebrow">Turnaje</p><h2>Sezóna ako skórkarta</h2></div>
-      <p class="sec__note">Kliknite na mesiac alebo otvorte turnaj.</p>
-    </div>
-
-    <div class="card-scroll">
-      <div class="season" id="season" role="group" aria-label="Mesiace sezóny"></div>
-    </div>
-
-    <div class="tools">
-      <div class="chips" id="tourChips" role="group" aria-label="Typ turnaja"></div>
-      <div class="search">
-        <label class="sr" for="tourSearch">Hľadať turnaj alebo ihrisko</label>
-        <input id="tourSearch" type="search" placeholder="Hľadať turnaj alebo ihrisko" enterkeyhint="search" autocapitalize="none" autocorrect="off">
-      </div>
-    </div>
-
-    <ul class="tours" id="tourList"></ul>
-    <button class="btn btn--ghost more" type="button" id="tourMore" hidden></button>
-    <p class="empty" id="tourEmpty" hidden>Žiadny turnaj nezodpovedá filtru. <button class="link" type="button" id="tourReset">Zrušiť filter</button></p>
-  </div>
-</section>
-
-<!-- Rankings -->
-<section class="sec" id="rebricky">
-  <div class="wrap">
-    <div class="sec__head">
-      <div><p class="eyebrow">Rebríčky</p><h2>Kto vedie poradie</h2></div>
-      <p class="sec__note">Stav k 30. 11. 2026 · ukážkové dáta</p>
-    </div>
-    <div class="rank">
-      <div class="tabs" id="rankTabs" role="tablist" aria-label="Kategória rebríčka"></div>
-      <div>
-        <div class="podium" id="podium"></div>
-        <div class="tablewrap">
-          <table class="table" id="rankTable">
-            <thead><tr><th class="num">#</th><th class="num">Zmena</th><th>Hráč</th><th>Klub</th><th class="num">Turnaje</th><th class="num">HCP</th><th class="num">Body</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Courses -->
-<section class="sec sec--band" id="kde-hrat">
-  <div class="wrap">
-    <div class="sec__head">
-      <div><p class="eyebrow">Kde hrať</p><h2>Ihriská od Záhoria po Tatry</h2></div>
-      <div class="chips" id="courseChips" role="group" aria-label="Počet jamiek"></div>
-    </div>
-    <div class="where">
-      <div class="map">
-        <svg id="map" viewBox="0 0 800 420" role="img" aria-label="Ilustračná mapa Slovenska s golfovými ihriskami"></svg>
-        <div class="map__detail" id="courseDetail" aria-live="polite"></div>
-      </div>
-      <ul class="courses" id="courseList"></ul>
-    </div>
-  </div>
-</section>
-
-<!-- Youth + app -->
-<section class="sec" id="mladez">
+<section class="sec sec--band">
   <div class="wrap duo">
-    <article class="feature feature--green">
+    <article class="feature feature--green" id="mladez">
       <p class="eyebrow eyebrow--on">Mládež</p>
       <h2>Z odpaliska do reprezentácie</h2>
       <p>Národný program podpory talentovanej mládeže, tréningové centrá v 5 krajoch a juniorská liga pre kategórie U12 až U21.</p>
@@ -182,9 +113,8 @@
         <div><dt>Tréningových centier</dt><dd>12</dd></div>
         <div><dt>Turnajov U21 v sezóne</dt><dd>18</dd></div>
       </dl>
-      <a class="btn btn--on" href="#mladez">Ako začať s golfom</a>
+      <a class="btn btn--on" href="asociacia.html#mladez">Ako začať s golfom</a>
     </article>
-
     <article class="feature feature--navy" id="caddie">
       <p class="eyebrow eyebrow--on">Aplikácia</p>
       <h2>SKGA Caddie</h2>
@@ -202,21 +132,8 @@
   </div>
 </section>
 
-<!-- Association -->
-<section class="sec sec--band" id="asociacia">
+<section class="sec">
   <div class="wrap">
-    <div class="sec__head">
-      <div><p class="eyebrow">Asociácia</p><h2>SKGA pre kluby, hráčov a trénerov</h2></div>
-    </div>
-    <div class="links">
-      <a href="#asociacia"><b>Reprezentácia</b><span>Zostavy tímov, nominačné kritériá, kalendár výjazdov</span></a>
-      <a href="#asociacia"><b>Propozície turnajov</b><span>Pravidlá a podmienky súťaží SKGA a NGL</span></a>
-      <a href="#asociacia"><b>Dokumenty</b><span>Stanovy, zápisnice, rebríčkový poriadok</span></a>
-      <a href="#asociacia"><b>Tréneri a rozhodcovia</b><span>Vzdelávanie, licencie, semináre</span></a>
-      <a href="#asociacia"><b>Antidoping</b><span>Pravidlá čistého športu a kontakty</span></a>
-      <a href="#asociacia"><b>Galéria</b><span>Fotografie a videá z turnajov</span></a>
-    </div>
-
     <div class="partners">
       <p class="eyebrow">Partneri</p>
       <ul id="partners"></ul>
@@ -235,11 +152,11 @@
     </div>
     <div>
       <h3>Hráči</h3>
-      <a href="#turnaje">Turnaje</a><a href="#rebricky">Rebríčky</a><a href="#find">Overenie HCP</a><a href="#kde-hrat">Kde hrať</a>
+      <a href="turnaje.html">Turnaje</a><a href="rebricky.html">Rebríčky</a><a href="index.html#find">Overenie HCP</a><a href="ihriska.html">Kde hrať</a>
     </div>
     <div>
       <h3>Asociácia</h3>
-      <a href="#asociacia">Reprezentácia</a><a href="#asociacia">Dokumenty</a><a href="#asociacia">Kontakty</a><a href="#asociacia">2 % z dane</a>
+      <a href="asociacia.html">Reprezentácia</a><a href="asociacia.html">Dokumenty</a><a href="asociacia.html#mladez">Mládež</a><a href="asociacia.html">2 % z dane</a>
     </div>
     <div>
       <h3>Transparentnosť</h3>
@@ -247,7 +164,7 @@
         <summary>Verejné zdroje 2026</summary>
         <p>Uznaný šport: 491 439 EUR<br>Národný športový projekt: 32 000 EUR<br>Podpora trénerov mládeže: 43 034 EUR</p>
       </details>
-      <a href="#asociacia">Zákon o športe</a><a href="#asociacia">Cookies</a>
+      <a href="asociacia.html">Zákon o športe</a><a href="asociacia.html">Cookies</a>
     </div>
   </div>
   <div class="wrap foot__base">
@@ -256,16 +173,14 @@
   </div>
 </footer>
 
-<dialog class="sheet" id="tourDlg" aria-labelledby="dlgTitle"><div class="sheet__in" id="dlgBody"></div></dialog>
-
 <nav class="tabbar" aria-label="Rýchla navigácia">
-  <a href="#uvod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Domov</a>
-  <a href="#turnaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4l11 4-11 4"/></svg>Turnaje</a>
-  <a href="#rebricky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7"/></svg>Rebríčky</a>
-  <a href="#kde-hrat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Ihriská</a>
-  <a href="#find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm9 2l-4-4"/></svg>Hľadať</a>
+  <a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Domov</a>
+  <a href="turnaje.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4l11 4-11 4"/></svg>Turnaje</a>
+  <a href="rebricky.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7"/></svg>Rebríčky</a>
+  <a href="ihriska.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Ihriská</a>
+  <a href="index.html#find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm9 2l-4-4"/></svg>Hľadať</a>
 </nav>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

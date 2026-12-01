@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aktuality – SKGA (koncept)</title>
+<meta name="description" content="Koncept nového webu Slovenskej golfovej asociácie s ukážkovými dátami.">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('skga-theme');
+    if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+  } catch (e) {}
+  document.documentElement.classList.add('js');
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+<a class="skip" href="#main">Preskočiť na obsah</a>
+
+<header class="top" id="top">
+  <div class="wrap top__in">
+    <a class="brand" href="index.html" aria-label="SKGA, hlavná stránka">
+      <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="19" fill="var(--inv)"/>
+        <circle cx="20" cy="20" r="14.5" fill="none" stroke="var(--on-inv)" stroke-opacity=".35" stroke-width="1"/>
+        <path d="M19 9v19" stroke="var(--on-inv)" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M19.9 9.6l9.1 3.9-9.1 3.9z" fill="var(--accent)"/>
+        <ellipse cx="19" cy="29" rx="7" ry="2.2" fill="var(--on-inv)" fill-opacity=".35"/>
+      </svg>
+      <span class="brand__text"><b>SKGA</b><span>Slovenská golfová asociácia</span></span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Hlavná navigácia">
+      <a href="aktuality.html" aria-current="page">Aktuality</a>
+      <a href="turnaje.html">Turnaje</a>
+      <a href="rebricky.html">Rebríčky</a>
+      <a href="ihriska.html">Ihriská</a>
+      <a href="asociacia.html">Asociácia</a>
+    </nav>
+
+    <div class="top__actions">
+      <a class="btn btn--ghost btn--sm hide-s" href="index.html#find">Overiť HCP</a>
+      <button class="iconbtn" id="themeBtn" type="button" aria-label="Prepnúť svetlý alebo tmavý režim">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A7 7 0 0 1 12.400 3z" fill="currentColor"/></svg>
+      </button>
+      <a class="btn btn--primary btn--sm" href="#prihlasenie">Prihlásenie</a>
+      <button class="iconbtn menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="phead"><div class="wrap"><p class="crumbs"><a href="index.html">Domov</a><span>/</span>Aktuality</p><h1>Čo je nové na fairwayi</h1></div></section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="chips chips--bar" id="newsChips" role="group" aria-label="Filter aktualít"></div>
+    <div class="news" id="newsGrid"></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot" id="prihlasenie">
+  <div class="wrap foot__grid">
+    <div>
+      <div class="brand brand--foot"><span class="brand__text"><b>SKGA</b><span>Slovenská golfová asociácia</span></span></div>
+      <p>Nám. SNP 7127/2<br>811 06 Bratislava</p>
+      <p class="mono">sekretariat@example.sk<br>+421 2 0000 0000</p>
+    </div>
+    <div>
+      <h3>Hráči</h3>
+      <a href="turnaje.html">Turnaje</a><a href="rebricky.html">Rebríčky</a><a href="index.html#find">Overenie HCP</a><a href="ihriska.html">Kde hrať</a>
+    </div>
+    <div>
+      <h3>Asociácia</h3>
+      <a href="asociacia.html">Reprezentácia</a><a href="asociacia.html">Dokumenty</a><a href="asociacia.html#mladez">Mládež</a><a href="asociacia.html">2 % z dane</a>
+    </div>
+    <div>
+      <h3>Transparentnosť</h3>
+      <details>
+        <summary>Verejné zdroje 2026</summary>
+        <p>Uznaný šport: 491 439 EUR<br>Národný športový projekt: 32 000 EUR<br>Podpora trénerov mládeže: 43 034 EUR</p>
+      </details>
+      <a href="asociacia.html">Zákon o športe</a><a href="asociacia.html">Cookies</a>
+    </div>
+  </div>
+  <div class="wrap foot__base">
+    <span>© 2026 Slovenská golfová asociácia</span>
+    <span class="tag">Koncept · ukážkové dáta</span>
+  </div>
+</footer>
+
+<nav class="tabbar" aria-label="Rýchla navigácia">
+  <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Domov</a>
+  <a href="turnaje.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4l11 4-11 4"/></svg>Turnaje</a>
+  <a href="rebricky.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7"/></svg>Rebríčky</a>
+  <a href="ihriska.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Ihriská</a>
+  <a href="index.html#find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm9 2l-4-4"/></svg>Hľadať</a>
+</nav>
+
+<script src="app.js?v=6"></script>
+</body>
+</html>
