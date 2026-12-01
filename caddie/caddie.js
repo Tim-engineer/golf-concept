@@ -196,7 +196,7 @@
         '<div class="slots">' + slots.map((s) => '<button class="slot" data-time="' + s.t + '"' + (s.free ? '' : ' disabled') + ' aria-pressed="' + (s.t === B.time) + '"><b>' + s.t + '</b><small>' + (s.free ? s.free + ' voľné' : 'obsadené') + '</small></button>').join('') + '</div>' +
       '</section>' +
       (sel ? '<div class="dock">' +
-        '<div class="dock__row"><span>Hráči<small>max. ' + maxP + ' v tomto čase</small></span><span class="stepper"><button data-p="-1" aria-label="Menej hráčov"' + (B.players <= 1 ? ' disabled' : '') + '>−</button><output class="num">' + B.players + '</output><button data-p="1" aria-label="Viac hráčov"' + (B.players >= maxP ? ' disabled' : '') + '>+</button></span></div>' +
+        '<div class="dock__row"><span>Hráči<small>max. ' + maxP + ' v tomto čase</small></span><span class="stepper"><button data-p="-1" aria-label="Menej hráčov"' + (B.players <= 1 ? ' disabled' : '') + '>' + MINUS + '</button><output class="num">' + B.players + '</output><button data-p="1" aria-label="Viac hráčov"' + (B.players >= maxP ? ' disabled' : '') + '>' + PLUS + '</button></span></div>' +
         '<div class="dock__row"><span>Golfový vozík<small>25 € za flight</small></span><button class="switch" role="switch" aria-checked="' + B.buggy + '" aria-label="Golfový vozík" data-buggy></button></div>' +
         '<button class="btn btn--accent btn--block" data-book>Rezervovať ' + B.time + ' · ' + eur(total) + '</button>' +
       '</div>' : '<p class="note">Vyberte čas odpalu.</p>');
@@ -237,7 +237,7 @@
       const list = TOURS.filter((t) => d(t.date) >= today && (tourSeg === 'otvorene' || S.regs.includes(t.id)));
       body = list.length ? '<div class="group">' + list.map((t) => {
         const dt = d(t.date), reg = S.regs.includes(t.id), filled = t.reg + (reg ? 1 : 0), left = t.cap - filled;
-        return '<button class="row" data-tour="' + t.id + '">' + dateBox(dt) + '<div class="row__main"><small>' + MON[dt.getMonth()] + ' · ' + t.form + '</small><b>' + esc(t.name) + '</b><small>' + esc(t.course) + '</small><div class="cap"><i style="width:' + Math.round(filled / t.cap * 100) + '%"></i></div></div><div class="row__side">' + (reg ? '<span class="pill pill--ok">Prihlásený</span>' : left <= 8 ? '<span class="pill pill--warn">' + left + ' miest</span>' : '<span>' + left + ' miest</span>') + '</div></button>';
+        return '<button class="row row--tour" data-tour="' + t.id + '">' + dateBox(dt) + '<div class="row__main"><small>' + MON[dt.getMonth()] + ' · ' + t.form + '</small><b>' + esc(t.name) + '</b><small>' + esc(t.course) + '</small></div><div class="row__side">' + (reg ? '<span class="pill pill--ok">Prihlásený</span>' : left <= 8 ? '<span class="pill pill--warn">' + left + ' miest</span>' : '<span>' + left + ' miest</span>') + '</div><div class="cap"><i style="width:' + Math.round(filled / t.cap * 100) + '%"></i></div></button>';
       }).join('') + '</div>' : '<div class="group empty">Zatiaľ nie ste prihlásený na žiadny turnaj.</div>';
     }
     view.innerHTML = '<div class="seg" role="group" aria-label="Filter">' + segs.map(([k, l]) => '<button data-seg="' + k + '" aria-pressed="' + (k === tourSeg) + '">' + l + '</button>').join('') + '</div>' + body +
@@ -275,6 +275,8 @@
     r.scores.forEach((s, i) => { if (s) { gross += s; par += PAR[i]; pts += stable(r, i); putts += r.putts[i] || 0; played++; } });
     return { gross, toPar: gross - par, pts, putts, played };
   }
+  const MINUS = '<svg class="pm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
+  const PLUS = '<svg class="pm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>';
   const toParTxt = (n) => (n === 0 ? 'E' : n > 0 ? '+' + n : String(n));
   const scoreName = (s, par) => ({ '-3': 'Albatros', '-2': 'Eagle', '-1': 'Birdie', '0': 'Par', '1': 'Bogey', '2': 'Double bogey' }[s - par] || (s - par > 0 ? '+' + (s - par) : ''));
 
@@ -312,9 +314,9 @@
       '<div class="holes" role="group" aria-label="Jamky">' + r.scores.map((s, k) => '<button data-hole="' + k + '" class="' + (s ? 'done' : '') + '"' + (k === i ? ' aria-current="true"' : '') + '>' + (k + 1) + '</button>').join('') + '</div>' +
       '<section class="hole" aria-label="Jamka ' + (i + 1) + '">' +
         '<div class="hole__head"><h2><small>' + esc(c.short) + ' · jamka</small>' + (i + 1) + '</h2><div class="hole__facts"><div><small>Par</small><b>' + h.par + '</b></div><div><small>Dĺžka</small><b>' + h.len + ' m</b></div><div><small>HCP</small><b>' + h.si + '</b></div><div><small>Navyše</small><b>' + (h.recv ? '+' + h.recv : '0') + '</b></div></div></div>' +
-        '<div class="big"><button data-s="-1" aria-label="Menej rán">−</button><output><b>' + cur + '</b><small class="' + (diff < 0 ? 'good' : '') + '">' + scoreName(cur, h.par) + ' · ' + Math.max(0, h.par + h.recv - cur + 2) + ' b</small></output><button data-s="1" aria-label="Viac rán">+</button></div>' +
+        '<div class="big"><button data-s="-1" aria-label="Menej rán">' + MINUS + '</button><output><b>' + cur + '</b><small class="' + (diff < 0 ? 'good' : '') + '">' + scoreName(cur, h.par) + ' · ' + Math.max(0, h.par + h.recv - cur + 2) + ' b</small></output><button data-s="1" aria-label="Viac rán">' + PLUS + '</button></div>' +
         '<div class="hole__extra">' +
-          '<div class="hole__line"><span>Putty</span><span class="stepper"><button data-pt="-1" aria-label="Menej puttov"' + (putts <= 0 ? ' disabled' : '') + '>−</button><output class="num">' + putts + '</output><button data-pt="1" aria-label="Viac puttov"' + (putts >= cur ? ' disabled' : '') + '>+</button></span></div>' +
+          '<div class="hole__line"><span>Putty</span><span class="stepper"><button data-pt="-1" aria-label="Menej puttov"' + (putts <= 0 ? ' disabled' : '') + '>' + MINUS + '</button><output class="num">' + putts + '</output><button data-pt="1" aria-label="Viac puttov"' + (putts >= cur ? ' disabled' : '') + '>' + PLUS + '</button></span></div>' +
           (h.par > 3 ? '<div class="hole__line"><span>Fairway</span><div class="seg" role="group" aria-label="Fairway">' + [['L', 'Vľavo'], ['F', 'Zásah'], ['R', 'Vpravo']].map(([k, l]) => '<button data-fw="' + k + '" aria-pressed="' + (r.fw[i] === k) + '">' + l + '</button>').join('') + '</div></div>' : '') +
         '</div>' +
       '</section>' +
@@ -326,6 +328,7 @@
     view.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => { r.scores[i] = Math.max(1, Math.min(12, cur + +b.dataset.s)); r.putts[i] = Math.min(r.putts[i] || 2, r.scores[i]); save(); RENDER.hra(); }));
     view.querySelectorAll('[data-pt]').forEach((b) => b.addEventListener('click', () => { r.scores[i] = r.scores[i] || cur; r.putts[i] = Math.max(0, Math.min(r.scores[i], putts + +b.dataset.pt)); save(); RENDER.hra(); }));
     view.querySelectorAll('[data-fw]').forEach((b) => b.addEventListener('click', () => { r.scores[i] = r.scores[i] || cur; r.fw[i] = b.dataset.fw; save(); RENDER.hra(); }));
+    const strip = $('.holes', view), curHole = $('[aria-current]', strip); if (curHole) strip.scrollLeft = curHole.offsetLeft - (strip.clientWidth - curHole.offsetWidth) / 2;
     view.querySelectorAll('[data-hole]').forEach((b) => b.addEventListener('click', () => { r.hole = +b.dataset.hole; save(); RENDER.hra(); }));
     view.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { if (+b.dataset.go > 0) commit(); r.hole = Math.max(0, Math.min(n - 1, i + +b.dataset.go)); save(); RENDER.hra(); }));
     const ab = $('[data-abandon]', view);
@@ -353,7 +356,7 @@
   // Profile
   RENDER.ja = function () {
     const H = HCP_HISTORY, W = 320, Hh = 96, min = Math.min(...H) - 0.4, max = Math.max(...H) + 0.4;
-    const x = (k) => k / (H.length - 1) * W, y = (v) => (v - min) / (max - min) * Hh;
+    const x = (k) => k / (H.length - 1) * W, y = (v) => (max - v) / (max - min) * Hh;
     const line = H.map((v, k) => (k ? 'L' : 'M') + x(k).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
     const theme = (() => { try { return localStorage.getItem('skga-theme') || 'system'; } catch (e) { return 'system'; } })();
     view.innerHTML =
