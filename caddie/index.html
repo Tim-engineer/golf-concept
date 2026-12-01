@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SKGA Caddie (koncept)</title>
+<meta name="description" content="Koncept webovej aplikácie SKGA Caddie: tee time, turnaje, skóre a HCP na jednom mieste. Ukážkové dáta.">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Caddie">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../img/skga-logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('skga-theme');
+    if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+  } catch (e) {}
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (standalone) document.documentElement.classList.add('standalone');
+})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="caddie.css?v=3">
+</head>
+<body>
+
+<aside class="pitch">
+  <a class="pitch__brand" href="../index.html"><img src="../img/skga-logo.svg" alt="" width="48" height="48"><span><b>SKGA</b> Slovenská golfová asociácia</span></a>
+  <p class="pitch__tag">Koncept · ukážkové dáta</p>
+  <h1>Caddie.<br><em>Celý golf v jednej aplikácii.</em></h1>
+  <p class="pitch__lead">Jedna aplikácia namiesto troch: rezervácia tee time na každom ihrisku, prihlásenie na turnaj jedným ťuknutím, skóre počas hry a nový HCP hneď po overení kola. Funguje v prehliadači a nainštaluje sa na plochu ako bežná aplikácia.</p>
+  <dl class="pitch__list">
+    <div><dt>Rezervácie</dt><dd>Voľné časy všetkých ihrísk v jednom zozname, cena pre člena, vozík.</dd></div>
+    <div><dt>Turnaje</dt><dd>Prihlásenie aj odhlásenie s jasnou uzávierkou, štartovky, platba so zľavou.</dd></div>
+    <div><dt>Hra</dt><dd>Skóre po jamkách, Stableford a rany navyše podľa HCP, odoslanie zapisovateľovi.</dd></div>
+    <div><dt>Profil</dt><dd>Digitálna členská karta, stav členského, vývoj HCP a štatistiky.</dd></div>
+  </dl>
+  <p class="pitch__foot"><a href="../index.html">← Späť na web SKGA</a><span id="installHint">Na telefóne: Zdieľať → Pridať na plochu</span></p>
+</aside>
+
+<div class="device">
+  <div class="app" id="app">
+    <header class="bar">
+      <div class="bar__row">
+        <h1 class="bar__title" id="title">Domov</h1>
+        <a class="bar__me" href="#ja" aria-label="Profil" id="meBtn">MK</a>
+      </div>
+    </header>
+    <main class="view" id="view" tabindex="-1"></main>
+    <nav class="tabs" aria-label="Sekcie aplikácie">
+      <a href="#domov" data-tab="domov"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Domov</a>
+      <a href="#rezervacia" data-tab="rezervacia"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>Tee time</a>
+      <a href="#turnaje" data-tab="turnaje"><svg viewBox="0 0 24 24"><path d="M6 21V4l11 4-11 4"/></svg>Turnaje</a>
+      <a href="#hra" data-tab="hra"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Hra</a>
+      <a href="#ja" data-tab="ja"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Ja</a>
+    </nav>
+    <div class="sheet" id="sheet" hidden>
+      <div class="sheet__scrim" data-close></div>
+      <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet__grab"></div>
+        <div id="sheetBody"></div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </div>
+</div>
+
+<script src="caddie.js?v=3"></script>
+</body>
+</html>

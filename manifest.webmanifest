@@ -1,0 +1,24 @@
+{
+  "name": "SKGA Caddie",
+  "short_name": "Caddie",
+  "description": "Koncept: tee time, turnaje, skóre a HCP v jednej aplikácii.",
+  "lang": "sk",
+  "id": "caddie/",
+  "start_url": "caddie/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0a0a0a",
+  "background_color": "#0a0a0a",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "img/skga-logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Tee time", "url": "caddie/#rezervacia" },
+    { "name": "Nové kolo", "url": "caddie/#hra" },
+    { "name": "Členská karta", "url": "caddie/#ja" }
+  ]
+}

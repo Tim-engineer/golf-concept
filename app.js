@@ -193,25 +193,6 @@
   });
 
   // Aerial view of a hole: rough, striped fairway, bunkers, water, green and flag
-  const FAIRWAY = `<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <pattern id="mow" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><rect width="14" height="28" fill="#3fae5f"/><rect x="14" width="14" height="28" fill="#4bbd6b"/></pattern>
-      <radialGradient id="glow" cx=".82" cy=".22" r=".6"><stop offset="0" stop-color="#c8f53c" stop-opacity=".35"/><stop offset="1" stop-color="#c8f53c" stop-opacity="0"/></radialGradient>
-    </defs>
-    <rect width="640" height="360" fill="#0f4a2a"/>
-    <g fill="#16603a" opacity=".9"><circle cx="40" cy="40" r="46"/><circle cx="110" cy="10" r="34"/><circle cx="600" cy="330" r="60"/><circle cx="520" cy="360" r="40"/><circle cx="20" cy="320" r="40"/></g>
-    <path d="M-20 330 C 120 300 180 230 280 200 S 470 150 520 90 L 600 60 L 640 110 C 560 160 520 220 400 250 S 170 330 60 370 Z" fill="url(#mow)"/>
-    <path d="M300 290 C 340 270 400 280 420 300 C 400 330 330 330 300 290 Z" fill="#2a7fb8" opacity=".85"/>
-    <ellipse cx="530" cy="88" rx="62" ry="44" fill="#6fd88a"/>
-    <path d="M462 118 C 470 100 492 98 500 112 C 492 128 470 130 462 118 Z" fill="#efe3c2"/>
-    <path d="M572 46 C 586 36 604 40 606 54 C 594 64 578 62 572 46 Z" fill="#efe3c2"/>
-    <path d="M220 238 C 232 226 252 228 256 240 C 246 252 226 252 220 238 Z" fill="#efe3c2"/>
-    <circle cx="536" cy="86" r="3" fill="#0a0a0a"/>
-    <path d="M536 86 V 50" stroke="#fff" stroke-width="2"/><path d="M537 50 l 18 7 -18 7 z" fill="#c8f53c"/>
-    <path d="M60 330 C 200 290 330 210 530 86" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round" opacity=".7"/>
-    <rect width="640" height="360" fill="url(#glow)"/>
-  </svg>`;
-
   // News
   on('#newsGrid', (grid) => {
     const limit = Number(grid.dataset.limit) || NEWS.length;
@@ -221,7 +202,7 @@
       grid.innerHTML = list.map((n, i) => {
         const meta = `<div class="story__meta"><span class="tag">${esc(n.cat)}</span><time datetime="${n.date}">${fmtDate(n.date)}</time></div>`;
         return i === 0
-          ? `<a class="story story--lead" href="aktuality.html"><div class="story__art">${FAIRWAY}<span class="story__chip"><small>${esc(n.cat)}</small><b>${fmtDate(n.date)}</b></span></div>${meta}<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></a>`
+          ? `<a class="story story--lead" href="aktuality.html"><div class="story__cover"><span>${esc(n.cat)} · ${fmtDate(n.date)}</span><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p><b>Čítať článok</b></div></a>`
           : `<a class="story story--row" href="aktuality.html">${meta}<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></a>`;
       }).join('');
     }
@@ -409,4 +390,6 @@
 
   // Partners
   on('#partners', (el) => { el.innerHTML = PARTNERS.map((p) => `<li><small>${esc(p[0])}</small>${esc(p[1])}</li>`).join(''); });
+
+  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

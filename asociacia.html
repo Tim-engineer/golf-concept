@@ -17,7 +17,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 </head>
 <body>
 <a class="skip" href="#main">Preskočiť na obsah</a>
@@ -25,11 +28,7 @@
 <header class="top" id="top">
   <div class="wrap top__in">
     <a class="brand" href="index.html" aria-label="SKGA, hlavná stránka">
-      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="9" fill="var(--inv)"/>
-        <path d="M19.7 10.1A4.25 4.25 0 1 0 16 16.5a4.25 4.25 0 1 1-3.7 6.4" fill="none" stroke="var(--on-inv)" stroke-width="2.6" stroke-linecap="round"/>
-        <circle cx="20.6" cy="9.4" r="2.6" fill="var(--accent)"/>
-      </svg>
+      <img class="brand__mark" src="img/skga-logo.svg" alt="" width="40" height="40">
       <span class="brand__text"><b>SKGA</b><span>Slovenská golfová asociácia</span></span>
     </a>
 
@@ -42,7 +41,7 @@
     </nav>
 
     <div class="top__actions">
-      <a class="btn btn--ghost btn--sm hide-s" href="index.html#find">Overiť HCP</a>
+      <a class="btn btn--ghost btn--sm hide-s" href="caddie/">Caddie app</a>
       <button class="iconbtn" id="themeBtn" type="button" aria-label="Prepnúť svetlý alebo tmavý režim">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A7 7 0 0 1 12.400 3z" fill="currentColor"/></svg>
       </button>
@@ -86,15 +85,15 @@
     <article class="feature feature--navy" id="caddie">
       <p class="eyebrow eyebrow--on">Aplikácia</p>
       <h2>SKGA Caddie</h2>
-      <p>Zapisujte skóre priamo na ihrisku, sledujte osobné štatistiky a prihlasujte sa na turnaje z mobilu.</p>
+      <p>Jedna aplikácia na všetko: tee time na každom ihrisku, turnaje na jedno ťuknutie, skóre počas hry a HCP hneď po kole. Funguje v prehliadači aj ako nainštalovaná aplikácia.</p>
       <div class="score" aria-label="Ukážka skórkarty">
         <div class="score__row score__row--head"><span>Jamka</span><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>
         <div class="score__row"><span>Par</span><i>4</i><i>3</i><i>5</i><i>4</i><i>4</i><i>3</i><i>5</i><i>4</i><i>4</i></div>
         <div class="score__row score__row--me"><span>Vy</span><i>4</i><i class="b">2</i><i>5</i><i class="bo">5</i><i>4</i><i>3</i><i class="b">4</i><i>4</i><i class="bo">5</i></div>
       </div>
       <div class="hero__cta">
-        <a class="btn btn--accent" href="#caddie">Stiahnuť pre iOS</a>
-        <a class="btn btn--on" href="#caddie">Stiahnuť pre Android</a>
+        <a class="btn btn--accent" href="caddie/">Otvoriť webovú aplikáciu</a>
+        <a class="btn btn--on" href="caddie/#rezervacia">Rezervovať tee time</a>
       </div>
     </article>
   </div>
@@ -114,16 +113,12 @@
 <footer class="foot" id="kontakt">
   <div class="wrap foot__lead">
     <p class="foot__big">Golf na Slovensku, <span>od prvého odpalu po reprezentáciu.</span></p>
-    <div class="brand brand--foot"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="9" fill="var(--inv)"/>
-        <path d="M19.7 10.1A4.25 4.25 0 1 0 16 16.5a4.25 4.25 0 1 1-3.7 6.4" fill="none" stroke="var(--on-inv)" stroke-width="2.6" stroke-linecap="round"/>
-        <circle cx="20.6" cy="9.4" r="2.6" fill="var(--accent)"/>
-      </svg><span class="brand__text"><b>SKGA</b><span>Slovenská golfová asociácia</span></span></div>
+    <div class="brand brand--foot"><img class="brand__mark" src="img/skga-logo.svg" alt="" width="40" height="40"><span class="brand__text"><b>SKGA</b><span>Slovenská golfová asociácia</span></span></div>
   </div>
   <div class="wrap foot__grid">
     <div>
       <h3>Hráči</h3>
-      <a href="turnaje.html">Turnaje</a><a href="rebricky.html">Rebríčky</a><a href="index.html#find">Overenie HCP</a><a href="ihriska.html">Kde hrať</a><a href="index.html#caddie">Aplikácia Caddie</a>
+      <a href="turnaje.html">Turnaje</a><a href="rebricky.html">Rebríčky</a><a href="index.html#find">Overenie HCP</a><a href="ihriska.html">Kde hrať</a><a href="caddie/">Aplikácia Caddie</a>
     </div>
     <div>
       <h3>Asociácia</h3>
@@ -177,6 +172,6 @@
   <a href="index.html#find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm9 2l-4-4"/></svg>Hľadať</a>
 </nav>
 
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
