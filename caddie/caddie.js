@@ -94,6 +94,8 @@
     const same = current === name;
     current = name;
     title.textContent = ltitle.textContent = TITLES[name];
+    const tabs = $('.tabs'); tabs.style.setProperty('--i', Object.keys(TITLES).indexOf(name));
+    if (!tabs.classList.contains('ready')) requestAnimationFrame(() => requestAnimationFrame(() => tabs.classList.add('ready')));
     document.querySelectorAll('.tabs a').forEach((a) => { if (a.dataset.tab === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     closeSheet();
     RENDER[name]();
