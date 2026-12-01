@@ -192,6 +192,26 @@
     if (q) q.focus(); else location.href = 'index.html#find';
   });
 
+  // Aerial view of a hole: rough, striped fairway, bunkers, water, green and flag
+  const FAIRWAY = `<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <pattern id="mow" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><rect width="14" height="28" fill="#3fae5f"/><rect x="14" width="14" height="28" fill="#4bbd6b"/></pattern>
+      <radialGradient id="glow" cx=".82" cy=".22" r=".6"><stop offset="0" stop-color="#c8f53c" stop-opacity=".35"/><stop offset="1" stop-color="#c8f53c" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="640" height="360" fill="#0f4a2a"/>
+    <g fill="#16603a" opacity=".9"><circle cx="40" cy="40" r="46"/><circle cx="110" cy="10" r="34"/><circle cx="600" cy="330" r="60"/><circle cx="520" cy="360" r="40"/><circle cx="20" cy="320" r="40"/></g>
+    <path d="M-20 330 C 120 300 180 230 280 200 S 470 150 520 90 L 600 60 L 640 110 C 560 160 520 220 400 250 S 170 330 60 370 Z" fill="url(#mow)"/>
+    <path d="M300 290 C 340 270 400 280 420 300 C 400 330 330 330 300 290 Z" fill="#2a7fb8" opacity=".85"/>
+    <ellipse cx="530" cy="88" rx="62" ry="44" fill="#6fd88a"/>
+    <path d="M462 118 C 470 100 492 98 500 112 C 492 128 470 130 462 118 Z" fill="#efe3c2"/>
+    <path d="M572 46 C 586 36 604 40 606 54 C 594 64 578 62 572 46 Z" fill="#efe3c2"/>
+    <path d="M220 238 C 232 226 252 228 256 240 C 246 252 226 252 220 238 Z" fill="#efe3c2"/>
+    <circle cx="536" cy="86" r="3" fill="#0a0a0a"/>
+    <path d="M536 86 V 50" stroke="#fff" stroke-width="2"/><path d="M537 50 l 18 7 -18 7 z" fill="#c8f53c"/>
+    <path d="M60 330 C 200 290 330 210 530 86" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round" opacity=".7"/>
+    <rect width="640" height="360" fill="url(#glow)"/>
+  </svg>`;
+
   // News
   on('#newsGrid', (grid) => {
     const limit = Number(grid.dataset.limit) || NEWS.length;
@@ -201,7 +221,7 @@
       grid.innerHTML = list.map((n, i) => {
         const meta = `<div class="story__meta"><span class="tag">${esc(n.cat)}</span><time datetime="${n.date}">${fmtDate(n.date)}</time></div>`;
         return i === 0
-          ? `<a class="story story--lead" href="aktuality.html"><div class="story__art" data-k="${d(n.date).getDate()}.${d(n.date).getMonth() + 1}."></div>${meta}<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></a>`
+          ? `<a class="story story--lead" href="aktuality.html"><div class="story__art">${FAIRWAY}<span class="story__chip"><small>${esc(n.cat)}</small><b>${fmtDate(n.date)}</b></span></div>${meta}<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></a>`
           : `<a class="story story--row" href="aktuality.html">${meta}<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></a>`;
       }).join('');
     }
@@ -262,7 +282,26 @@
     const dt = d(t.date), end = new Date(dt.getTime() + (t.days - 1) * DAY);
     const term = t.days > 1 ? `${fmtShort(dt)} – ${fmtDate(end)}` : fmtDate(dt);
     document.title = t.name + ' – SKGA (koncept)';
-    head.innerHTML = `${crumbs}<span class="tour__tags">${tags(t)}</span><h1>${esc(t.name)}</h1><p class="phead__note">${term} · <a href="${courseUrl(t.course)}">${esc(t.course)}</a></p>`;
+    const left = Math.round((dt - today) / DAY);
+    const clock = left > 0
+      ? `<div class="clock"><small>Do štartu</small><div class="clock__n"><span><b>${Math.floor(left / 7)}</b><small>${plural(Math.floor(left / 7), 'týždeň', 'týždne', 'týždňov')}</small></span><span><b>${left % 7}</b><small>${plural(left % 7, 'deň', 'dni', 'dní')}</small></span></div></div>`
+      : `<div class="clock"><small>${left === 0 ? 'Hrá sa dnes' : 'Odohrané'}</small></div>`;
+    head.innerHTML = `${crumbs}<div class="thead"><div><span class="tour__tags">${tags(t)}</span><h1>${esc(t.name)}</h1><p class="phead__note">${term} · <a href="${courseUrl(t.course)}">${esc(t.course)}</a></p></div>${clock}</div>` +
+      `<dl class="kpis" style="--n:4"><div><dt>Formát</dt><dd>${t.format.split(' ')[0]}</dd></div><div><dt>Kôl</dt><dd>${t.rounds}</dd></div><div><dt>Štartovné</dt><dd>${t.fee} €</dd></div><div><dt>${t.open ? 'Voľné miesta' : 'Kapacita'}</dt><dd>${t.open ? t.cap - t.taken : t.cap}</dd></div></dl>`;
+    const bar = document.createElement('div');
+    bar.className = 'buybar';
+    bar.innerHTML = `<div><b>${esc(t.name)}</b><small>${t.open ? `Voľných ${t.cap - t.taken} z ${t.cap} · ${t.fee} €` : 'Prihlasovanie od ' + fmtShort(new Date(dt - 30 * DAY))}</small></div>` +
+      (t.open ? '<button class="btn btn--accent" type="button" data-go>Prihlásiť sa</button>' : '<button class="btn btn--primary" type="button" data-go>Pripomenúť</button>');
+    document.body.append(bar);
+    document.body.classList.add('has-buybar');
+    bar.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-go]')) return;
+      const reg = $('#tourAct [data-reg]');
+      if (reg) reg.click();
+      $('#tourAct').scrollIntoView({ block: 'center' });
+      bar.remove();
+      document.body.classList.remove('has-buybar');
+    });
     const days = Array.from({ length: t.days }, (_, k) => {
       const day = new Date(dt.getTime() + k * DAY);
       const what = t.rounds > t.days ? (k === t.days - 1 ? 'Semifinále a finále' : 'Vyraďovacie kolá') : `${k + 1}. kolo`;
@@ -306,6 +345,7 @@
       tabs.innerHTML = Object.keys(RANKS).map((k) => `<button class="tab" type="button" role="tab" aria-selected="${k === rankCat}">${k}</button>`).join('');
       const rows = RANKS[rankCat], top = rows[0][4];
       $('#podium').innerHTML = rows.slice(0, 3).map((r, i) => `<div class="pod pod--${i + 1}"><div class="pod__top"><span class="pod__n">${i + 1}</span>${move(i)}</div><div><b>${esc(r[0])}</b><small>${esc(r[1])} · HCP ${fmtHcp(r[3])}</small></div><span class="pod__pts">${fmtPts(r[4])}<small>bodov · ${r[2]} turnajov</small></span></div>`).join('');
+      $('#rankCap').innerHTML = `<span>Poradie 4 – ${rows.length}</span><span>${rankCat} · ${rows.length} hráčov</span>`;
       $('#rankTable tbody').innerHTML = rows.slice(3).map((r, i) => `<tr><td class="num">${i + 4}</td><td class="num">${move(i + 3)}</td><td class="who">${esc(r[0])}</td><td class="club">${esc(r[1])}</td><td class="num">${r[2]}</td><td class="num">${fmtHcp(r[3])}</td><td class="num pts">${fmtPts(r[4])}<i style="width:${Math.round((r[4] / top) * 100)}%"></i></td></tr>`).join('');
     }
     tabs.addEventListener('click', (e) => {
@@ -329,8 +369,8 @@
       const land = OUTLINE.map((p, i) => (i ? 'L' : 'M') + px(p[0], p[1]).map((n) => n.toFixed(1)).join(' ')).join(' ') + 'Z';
       map.innerHTML = `<path class="map__land" d="${land}"/>` +
         CITIES.map((c) => { const [x, y] = px(c[1], c[2]); return `<text class="map__city" x="${x + c[3]}" y="${y + c[4]}">${c[0]}</text>`; }).join('') +
-        COURSES.map((c, i) => { const [x, y] = px(c.lon, c.lat); return `<g class="map__pin${i === picked ? ' is-on' : ''}${holesOk(c) ? '' : ' is-dim'}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(c.name)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === picked ? 11 : 7}"/></g>`; }).join('');
-      $('#courseList').innerHTML = COURSES.map((c, i) => holesOk(c) ? `<li><button class="course${i === picked ? ' is-on' : ''}" type="button" data-i="${i}"><b>${esc(c.name)}</b><i>${c.holes}</i><small>${esc(c.region)}</small></button></li>` : '').join('');
+        COURSES.map((c, i) => { const [x, y] = px(c.lon, c.lat), cx = x.toFixed(1), cy = y.toFixed(1); return `<g class="map__pin${i === picked ? ' is-on' : ''}${holesOk(c) ? '' : ' is-dim'}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(c.name)}">${i === picked ? `<circle class="map__ring" cx="${cx}" cy="${cy}" r="11"/>` : ''}<circle cx="${cx}" cy="${cy}" r="${i === picked ? 11 : 7}"/></g>`; }).join('');
+      $('#courseList').innerHTML = COURSES.map((c, i) => holesOk(c) ? `<li><button class="course${i === picked ? ' is-on' : ''}" type="button" data-i="${i}"><span class="course__h" style="--h:${Math.round((c.holes / 36) * 100)}" aria-hidden="true"></span><span class="course__hn">${c.holes}</span><b>${esc(c.name)}</b><span class="course__par">Par ${c.par}</span><small>${esc(c.region)} · ${c.holes} jamiek</small></button></li>` : '').join('');
       const c = COURSES[picked], n = sorted.filter((t) => t.course === c.name).length;
       const link = n ? `<a class="btn btn--sm btn--primary" href="turnaje.html?q=${encodeURIComponent(c.name)}">${n} ${plural(n, 'turnaj', 'turnaje', 'turnajov')} na ihrisku</a>` : '';
       $('#courseDetail').innerHTML = `<div><h3>${esc(c.name)}</h3><p>${esc(c.region)} · Slovenská republika</p></div><dl class="map__facts"><div><dt>Jamky</dt><dd>${c.holes}</dd></div><div><dt>Par</dt><dd>${c.par}</dd></div></dl>${link}`;
@@ -352,6 +392,19 @@
       renderCourses();
     });
     renderCourses();
+  });
+
+  // Sign-in sheet (concept only, the input is never sent)
+  on('#signin', (sheet) => {
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-open="signin"]')) { sheet.showModal(); }
+      if (e.target.closest('[data-close]') || e.target === sheet) sheet.close();
+    });
+    $('#signinForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      $('#signinNote').textContent = 'Ukážka konceptu: tu by prišiel jednorazový kód. Nič sa neodoslalo.';
+    });
+    sheet.addEventListener('close', () => { $('#signinForm').reset(); $('#signinNote').textContent = 'Pošleme vám jednorazový kód. Bez hesla.'; });
   });
 
   // Partners

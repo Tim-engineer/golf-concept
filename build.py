@@ -2,7 +2,15 @@
 """Writes the static pages from one shared header and footer. Run: python3 build.py"""
 import os
 
-V = '6'
+V = '8'
+
+MARK = '''<svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="19" fill="var(--inv)"/>
+        <circle cx="20" cy="20" r="14.5" fill="none" stroke="var(--on-inv)" stroke-opacity=".35" stroke-width="1"/>
+        <path d="M19 9v19" stroke="var(--on-inv)" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M19.9 9.6l9.1 3.9-9.1 3.9z" fill="var(--accent)"/>
+        <ellipse cx="19" cy="29" rx="7" ry="2.2" fill="var(--on-inv)" fill-opacity=".35"/>
+      </svg>'''
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 NAV = [('aktuality.html', 'Aktuality'), ('turnaje.html', 'Turnaje'), ('rebricky.html', 'Rebríčky'),
@@ -43,13 +51,7 @@ HEAD = '''<!doctype html>
 <header class="top" id="top">
   <div class="wrap top__in">
     <a class="brand" href="index.html" aria-label="SKGA, hlavná stránka">
-      <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
-        <circle cx="20" cy="20" r="19" fill="var(--inv)"/>
-        <circle cx="20" cy="20" r="14.5" fill="none" stroke="var(--on-inv)" stroke-opacity=".35" stroke-width="1"/>
-        <path d="M19 9v19" stroke="var(--on-inv)" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M19.9 9.6l9.1 3.9-9.1 3.9z" fill="var(--accent)"/>
-        <ellipse cx="19" cy="29" rx="7" ry="2.2" fill="var(--on-inv)" fill-opacity=".35"/>
-      </svg>
+      @@MARK@@
       <span class="brand__text"><b>SKGA</b><span>Slovenská golfová asociácia</span></span>
     </a>
 
@@ -62,7 +64,7 @@ HEAD = '''<!doctype html>
       <button class="iconbtn" id="themeBtn" type="button" aria-label="Prepnúť svetlý alebo tmavý režim">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A7 7 0 0 1 12.400 3z" fill="currentColor"/></svg>
       </button>
-      <a class="btn btn--primary btn--sm" href="#prihlasenie">Prihlásenie</a>
+      <button class="btn btn--primary btn--sm" type="button" data-open="signin">Prihlásenie</button>
       <button class="iconbtn menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
@@ -76,10 +78,10 @@ HEAD = '''<!doctype html>
 FOOT = '''
 </main>
 
-<footer class="foot" id="prihlasenie">
+<footer class="foot" id="kontakt">
   <div class="wrap foot__grid">
     <div>
-      <div class="brand brand--foot"><span class="brand__text"><b>SKGA</b><span>Slovenská golfová asociácia</span></span></div>
+      <div class="brand brand--foot">@@MARK@@<span class="brand__text"><b>SKGA</b><span>Slovenská golfová asociácia</span></span></div>
       <p>Nám. SNP 7127/2<br>811 06 Bratislava</p>
       <p class="mono">sekretariat@example.sk<br>+421 2 0000 0000</p>
     </div>
@@ -106,6 +108,24 @@ FOOT = '''
   </div>
 </footer>
 
+<dialog class="sheet" id="signin" aria-labelledby="signinT">
+  <div class="sheet__grab" aria-hidden="true"></div>
+  <button class="iconbtn sheet__x" type="button" data-close aria-label="Zavrieť"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <div class="mcard" aria-hidden="true">
+    <div class="mcard__top"><b>SKGA</b><span>Členská karta 2027</span></div>
+    <div class="mcard__hcp"><small>HCP index</small><strong>12,4</strong></div>
+    <div class="mcard__base"><span>Vaše meno</span><span>SK00000</span></div>
+  </div>
+  <h2 id="signinT">Môj SKGA</h2>
+  <p class="sheet__p">Váš HCP, prihlášky na turnaje a skóre z aplikácie Caddie na jednom mieste.</p>
+  <form class="sheet__form" id="signinForm" autocomplete="off">
+    <label for="signinMail">E-mail alebo členské číslo</label>
+    <input id="signinMail" type="text" placeholder="meno@domena.sk alebo SK00000" autocapitalize="none" autocorrect="off" enterkeyhint="go">
+    <button class="btn btn--primary" type="submit">Pokračovať</button>
+    <p class="sheet__note" id="signinNote" aria-live="polite">Pošleme vám jednorazový kód. Bez hesla.</p>
+  </form>
+</dialog>
+
 <nav class="tabbar" aria-label="Rýchla navigácia">
   @@TABS@@
 </nav>
@@ -116,11 +136,16 @@ FOOT = '''
 '''
 
 
-def phead(crumb, title, note=''):
+def kpis(stats, cls='kpis'):
+    return ('<dl class="' + cls + '">' +
+            ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % (l, v) for v, l in stats) + '</dl>')
+
+
+def phead(crumb, title, note='', stats=()):
     n = '<p class="phead__note">' + note + '</p>' if note else ''
     return ('<section class="phead"><div class="wrap">'
             '<p class="crumbs"><a href="index.html">Domov</a><span>/</span>' + crumb + '</p>'
-            '<h1>' + title + '</h1>' + n + '</div></section>\n')
+            '<h1>' + title + '</h1>' + n + (kpis(stats) if stats else '') + '</div></section>\n')
 
 
 YOUTH = '''<article class="feature feature--green" id="mladez">
@@ -178,6 +203,25 @@ INDEX = '''
       <a class="glass" href="rebricky.html" id="leader"></a>
     </div>
   </div>
+  <div class="wrap">
+    <dl class="kpis kpis--hero">
+      <div><dt>Registrovaných hráčov</dt><dd>9 412</dd></div>
+      <div><dt>Klubov</dt><dd>31</dd></div>
+      <div><dt>Ihrísk na mape</dt><dd>13</dd></div>
+      <div><dt>Turnajov v sezóne 2027</dt><dd>17</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="sec sec--tight">
+  <div class="wrap">
+    <p class="statement"><b>Jedno vyhľadávanie</b> pre hráčov, HCP, turnaje aj ihriská. <b>Jeden kalendár</b> pre SKGA, NGL a klubové súťaže. <b>Jedna mapa</b> všetkých ihrísk od Záhoria po Tatry.</p>
+    <div class="trio">
+      <a href="index.html#find"><span class="trio__n">01</span><b>Overte HCP</b><span>Meno alebo členské číslo, výsledok hneď.</span></a>
+      <a href="turnaje.html"><span class="trio__n">02</span><b>Prihláste sa na turnaj</b><span>Voľné miesta a uzávierka pri každom termíne.</span></a>
+      <a href="ihriska.html"><span class="trio__n">03</span><b>Nájdite ihrisko</b><span>Jamky, par a turnaje na mape Slovenska.</span></a>
+    </div>
+  </div>
 </section>
 
 <section class="sec sec--band">
@@ -207,14 +251,14 @@ INDEX = '''
   </div>
 </section>
 
-<section class="sec">
+<section class="sec sec--tight">
   <div class="wrap">
     @@PARTNERS@@
   </div>
 </section>
 '''.replace('@@YOUTH@@', YOUTH).replace('@@CADDIE@@', CADDIE).replace('@@PARTNERS@@', PARTNERS)
 
-NEWS = phead('Aktuality', 'Čo je nové na fairwayi') + '''
+NEWS = phead('Aktuality', 'Čo je nové na fairwayi', 'Správy zo SKGA, reprezentácie a klubov.') + '''
 <section class="sec">
   <div class="wrap">
     <div class="chips chips--bar" id="newsChips" role="group" aria-label="Filter aktualít"></div>
@@ -223,7 +267,7 @@ NEWS = phead('Aktuality', 'Čo je nové na fairwayi') + '''
 </section>
 '''
 
-TOURS = phead('Turnaje', 'Sezóna ako skórkarta', 'Kliknite na mesiac alebo otvorte turnaj.') + '''
+TOURS = phead('Turnaje', 'Sezóna ako skórkarta', 'Kliknite na mesiac alebo otvorte turnaj.', [('17', 'Turnajov'), ('6', 'S otvoreným prihlasovaním'), ('11', 'Hostiteľských ihrísk')]) + '''
 <section class="sec">
   <div class="wrap">
     <div class="card-scroll">
@@ -251,13 +295,14 @@ TOUR = '''
 </section>
 '''
 
-RANKS = phead('Rebríčky', 'Kto vedie poradie', 'Stav k 30. 11. 2026 · ukážkové dáta') + '''
+RANKS = phead('Rebríčky', 'Kto vedie poradie', 'Stav k 30. 11. 2026 · ukážkové dáta', [('6', 'Kategórií'), ('34', 'Hráčov v poradí'), ('+3,8', 'Najnižší HCP')]) + '''
 <section class="sec">
   <div class="wrap">
     <div class="rank">
       <div class="tabs" id="rankTabs" role="tablist" aria-label="Kategória rebríčka"></div>
       <div>
         <div class="podium" id="podium"></div>
+        <p class="rank__cap" id="rankCap"></p>
         <div class="tablewrap">
           <table class="table" id="rankTable">
             <thead><tr><th class="num">#</th><th class="num">Zmena</th><th>Hráč</th><th>Klub</th><th class="num">Turnaje</th><th class="num">HCP</th><th class="num">Body</th></tr></thead>
@@ -270,7 +315,7 @@ RANKS = phead('Rebríčky', 'Kto vedie poradie', 'Stav k 30. 11. 2026 · ukážk
 </section>
 '''
 
-COURSES = phead('Ihriská', 'Ihriská od Záhoria po Tatry', '13 ihrísk v 7 krajoch') + '''
+COURSES = phead('Ihriská', 'Ihriská od Záhoria po Tatry', 'Vyberte ihrisko na mape alebo v zozname.', [('13', 'Ihrísk'), ('7', 'Krajov'), ('216', 'Jamiek spolu')]) + '''
 <section class="sec">
   <div class="wrap">
     <div class="chips chips--bar" id="courseChips" role="group" aria-label="Počet jamiek"></div>
@@ -285,7 +330,7 @@ COURSES = phead('Ihriská', 'Ihriská od Záhoria po Tatry', '13 ihrísk v 7 kra
 </section>
 '''
 
-ASSOC = phead('Asociácia', 'SKGA pre kluby, hráčov a trénerov') + '''
+ASSOC = phead('Asociácia', 'SKGA pre kluby, hráčov a trénerov', 'Národný zväz golfu, člen EGA a IGF.', [('31', 'Klubov'), ('9 412', 'Hráčov'), ('284', 'Juniorov v programe')]) + '''
 <section class="sec">
   <div class="wrap">
     <div class="links">
@@ -306,7 +351,7 @@ ASSOC = phead('Asociácia', 'SKGA pre kluby, hráčov a trénerov') + '''
   </div>
 </section>
 
-<section class="sec">
+<section class="sec sec--tight">
   <div class="wrap">
     @@PARTNERS@@
   </div>
@@ -327,7 +372,7 @@ for name, active, title, body in PAGES:
     cur = lambda href: ' aria-current="page"' if href == active else ''
     nav = '\n      '.join('<a href="%s"%s>%s</a>' % (h, cur(h), t) for h, t in NAV)
     tabs = '\n  '.join('<a href="%s"%s><svg viewBox="0 0 24 24" aria-hidden="true">%s</svg>%s</a>' % (h, cur(h), i, t) for h, t, i in TABS)
-    html = (HEAD + body + FOOT).replace('@@TITLE@@', title).replace('@@NAV@@', nav).replace('@@TABS@@', tabs).replace('@@V@@', V)
+    html = (HEAD + body + FOOT).replace('@@TITLE@@', title).replace('@@NAV@@', nav).replace('@@TABS@@', tabs).replace('@@MARK@@', MARK).replace('@@V@@', V)
     html = html.replace('@@DESC@@', 'Koncept nového webu Slovenskej golfovej asociácie s ukážkovými dátami.')
     assert '@@' not in html, name
     with open(os.path.join(HERE, name), 'w', encoding='utf-8') as f:
