@@ -82,8 +82,9 @@ body { display: grid; grid-template-columns: minmax(0, 520px) auto; justify-cont
 .install b { font-weight: 600; }
 .install span { grid-column: 2; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 
-/* Desktop: the app sits in a plain dark phone frame, zoomed to fit the window */
-.device { position: sticky; top: 24px; align-self: start; width: 490px; height: 1000px; zoom: var(--z, 1); border-radius: 86px; background: #1c1c1e; box-shadow: inset 0 0 0 2px #4a4a4e, inset 0 0 0 7px #2a2a2c, 0 40px 60px rgb(0 0 0 / .22); }
+/* Desktop: the app sits in an iPhone 17 Pro Max bezel (1470 x 3000 art, screen 1320 x 2866 at 3x), zoomed to fit the window */
+.device { position: sticky; top: 24px; align-self: start; width: 490px; height: 1000px; zoom: var(--z, 1); filter: drop-shadow(0 40px 60px rgb(0 0 0 / .22)); }
+.device__bezel { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
 .app { position: absolute; left: 25px; top: 22.33px; width: 440px; height: 955.33px; border-radius: 62px; overflow: hidden; display: flex; flex-direction: column; background: var(--bg); --top-pad: 62px; --bot-pad: 34px; }
 .sbar { position: absolute; z-index: 20; top: 0; left: 0; right: 0; height: 64px; pointer-events: none; color: var(--ink); }
 .sbar b { position: absolute; left: 44px; width: 81px; top: 22px; text-align: center; font: 600 19px/20px var(--sans); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
@@ -99,14 +100,14 @@ body { display: grid; grid-template-columns: minmax(0, 520px) auto; justify-cont
 }
 @media (max-width: 520px), (max-height: 600px) {
   body { display: block; padding: 0; min-height: 0; background: var(--bg); }
-  .device { width: auto; height: 100%; zoom: 1; filter: none; position: fixed; inset: 0; border-radius: 0; background: none; box-shadow: none; }
-  .sbar, .home { display: none; }
+  .device { width: auto; height: 100%; zoom: 1; filter: none; position: fixed; inset: 0; }
+  .device__bezel, .sbar, .home { display: none; }
   .app { inset: 0; width: auto; height: auto; border-radius: 0; --top-pad: max(12px, env(safe-area-inset-top, 0px)); --bot-pad: max(8px, env(safe-area-inset-bottom, 0px)); }
 }
 .standalone body { display: block; padding: 0; background: var(--bg); }
 .standalone .pitch { display: none; }
-.standalone .device { width: auto; height: 100%; zoom: 1; filter: none; position: fixed; inset: 0; border-radius: 0; background: none; box-shadow: none; }
-.standalone .sbar, .standalone .home { display: none; }
+.standalone .device { width: auto; height: 100%; zoom: 1; filter: none; position: fixed; inset: 0; }
+.standalone .device__bezel, .standalone .sbar, .standalone .home { display: none; }
 .standalone .app { inset: 0; width: auto; height: auto; border-radius: 0; --top-pad: max(12px, env(safe-area-inset-top, 0px)); --bot-pad: max(8px, env(safe-area-inset-bottom, 0px)); }
 .homebar .app { --bot-pad: max(34px, env(safe-area-inset-bottom, 0px)); }
 
