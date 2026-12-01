@@ -153,6 +153,10 @@
     const hi = hour < 10 ? 'Dobré ráno' : hour < 18 ? 'Dobrý deň' : 'Dobrý večer';
     view.innerHTML =
       '<p class="note" style="font-size:15px">' + hi + ', ' + ME.first + '.</p>' +
+      (showPromo() ? '<div class="group promo"><div class="row"><img class="promo__icon" src="../img/icon-180.png" alt="">' +
+        '<div class="row__main"><b>Caddie na ploche</b><small>Otvorí sa na celú obrazovku ako aplikácia.</small></div>' +
+        '<button class="btn btn--primary btn--sm" data-promo>Pridať</button>' +
+        '<button class="promo__x" data-promo-x aria-label="Zavrieť"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div></div>' : '') +
       '<a href="#ja">' + memberCard(false) + '</a>' +
       '<nav class="quick" aria-label="Rýchle akcie">' +
         '<a href="#rezervacia"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>Tee time</a>' +
@@ -408,6 +412,16 @@
       (root) => $('[data-yes]', root).addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = '#domov'; location.reload(); })));
   };
 
+  // Home-screen banner on phones in the browser; installed apps and the desktop frame skip it
+  function showPromo() {
+    if (document.documentElement.classList.contains('standalone') || !matchMedia('(max-width: 520px)').matches) return false;
+    try { return !localStorage.getItem('skga-promo'); } catch (e) { return true; }
+  }
+  view.addEventListener('click', (e) => {
+    if (e.target.closest('[data-promo]')) install();
+    else if (e.target.closest('[data-promo-x]')) { try { localStorage.setItem('skga-promo', '1'); } catch (err) {} const p = $('.promo', view); if (p) p.remove(); }
+  });
+
   // Install: Chrome and Android offer a prompt, iOS needs the share sheet
   let deferred = null;
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; });
@@ -415,7 +429,10 @@
     if (deferred) { deferred.prompt(); deferred = null; return; }
     const ios = /iP(hone|ad|od)/.test(navigator.userAgent);
     openSheet('<h2 id="sheetTitle">Pridať Caddie na plochu</h2>' +
-      (ios ? '<p>V Safari ťuknite na <b>Zdieľať</b>, potom <b>Pridať na plochu</b>. Caddie sa otvorí na celú obrazovku ako aplikácia.</p>'
+      (ios ? '<ol class="steps">' +
+          '<li><svg viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M8.5 10.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2h-1.5"/></svg><b>Ťuknite na Zdieľať</b><span>Ikona v spodnej lište Safari.</span></li>' +
+          '<li><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8m-4-4h8"/></svg><b>Pridať na plochu</b><span>Nájdete to nižšie v zozname akcií.</span></li>' +
+          '<li><svg viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5"/></svg><b>Pridať</b><span>Caddie sa potom otvára z plochy ako aplikácia.</span></li></ol>'
            : '<p>V Chrome alebo Edge otvorte menu prehliadača a zvoľte <b>Inštalovať aplikáciu</b>. Na Androide <b>Pridať na plochu</b>.</p>') +
       '<button class="btn btn--primary btn--block" data-close>Rozumiem</button>');
   }
