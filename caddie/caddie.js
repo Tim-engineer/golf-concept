@@ -103,6 +103,16 @@
     setFade();
   }
   window.addEventListener('hashchange', route);
+  // Switch tabs in place: a fragment navigation makes iOS flash a stale snapshot of the page
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+    const tab = a.getAttribute('href').slice(1);
+    if (!TITLES[tab]) return;
+    e.preventDefault();
+    history.replaceState(null, '', '#' + tab);
+    route();
+  });
 
   // Upcoming items for the home screen
   function upcoming() {
