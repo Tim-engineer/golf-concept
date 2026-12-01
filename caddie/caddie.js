@@ -121,7 +121,7 @@
     S.regs.forEach((id) => { const t = TOURS.find((x) => x.id === id); if (t) items.push({ dt: d(t.date), kind: 'Turnaj', title: t.name, sub: t.course, href: '#turnaje' }); });
     return items.filter((i) => i.dt >= today).sort((a, b) => a.dt - b.dt);
   }
-  const dateBox = (dt) => '<div class="date"><small>' + WD[dt.getDay()] + '</small><b>' + dt.getDate() + '</b></div>';
+  const dateBox = (dt) => '<div class="date"><b>' + dt.getDate() + '</b><small>' + MON[dt.getMonth()] + '</small></div>';
 
   function qr(seed) {
     let h = hash(seed), out = '';
