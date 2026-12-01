@@ -437,15 +437,6 @@
       '<button class="btn btn--primary btn--block" data-close>Rozumiem</button>');
   }
 
-  // Haptic tick on taps: Android vibrates, iOS 18+ Safari ticks when a switch checkbox toggles
-  function haptic() {
-    if (navigator.vibrate) { navigator.vibrate(8); return; }
-    const l = document.createElement('label'), i = document.createElement('input');
-    i.type = 'checkbox'; i.setAttribute('switch', ''); l.appendChild(i); l.setAttribute('aria-hidden', 'true');
-    l.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';
-    document.body.appendChild(l); l.click(); requestAnimationFrame(() => l.remove());
-  }
-  document.addEventListener('click', (e) => { if (e.target.closest('button, a, [role="switch"], .chip, .slot, .day')) haptic(); }, true);
 
   if ('serviceWorker' in navigator && window.isSecureContext) {
     navigator.serviceWorker.register('../sw.js').catch(() => {});
