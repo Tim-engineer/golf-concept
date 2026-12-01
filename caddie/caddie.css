@@ -74,16 +74,14 @@ body { display: grid; grid-template-columns: minmax(0, 520px) auto; justify-cont
 .pitch__list dd { font-size: 14px; color: var(--ink-2); }
 .pitch__foot { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--ink-2); }
 .pitch__foot a { color: var(--ink); font-weight: 500; }
-.install { display: grid; gap: 16px; padding: 24px; border-radius: 28px; background: var(--surface); }
-.install h2 { font: 600 17px/1.2 var(--sans); }
-.install__steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
-.install__steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; align-items: center; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
-.install__steps b, .install__note b { color: var(--ink); font-weight: 600; }
-.install__ico { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--bg); color: var(--accent); }
-.install__ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.install__ico--app { background: none; }
-.install__ico--app img { width: 40px; height: 40px; border-radius: 10px; }
-.install__note { font-size: 13px; color: var(--ink-2); padding-top: 16px; border-top: 1px solid var(--line); }
+.install { display: grid; gap: 16px; padding-top: 24px; border-top: 1px solid var(--line); }
+.install h2 { font: 600 16px/1.2 var(--sans); }
+.install ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; counter-reset: step; }
+.install li { display: grid; gap: 4px; align-content: start; counter-increment: step; }
+.install svg { width: 24px; height: 24px; margin-bottom: 8px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.install b { font-weight: 600; }
+.install b::before { content: counter(step) ". "; color: var(--ink-2); font-weight: 500; }
+.install span { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 
 /* Desktop: the app sits in an iPhone 17 Pro Max bezel (1470 x 3000 art, screen 1320 x 2866 at 3x), zoomed to fit the window */
 .device { position: sticky; top: 24px; align-self: start; width: 490px; height: 1000px; zoom: var(--z, 1); filter: drop-shadow(0 40px 60px rgb(0 0 0 / .22)); }
@@ -325,3 +323,4 @@ body { display: grid; grid-template-columns: minmax(0, 520px) auto; justify-cont
 .toast { position: absolute; left: 50%; top: calc(var(--top-pad) + 8px); transform: translateX(-50%); z-index: 30; padding: 10px 16px; border-radius: 999px; background: var(--inv); color: var(--on-inv); font: 500 14px/1.2 var(--sans); white-space: nowrap; box-shadow: 0 8px 24px rgb(0 0 0 / .2); }
 .koncept { text-align: center; font-size: 12px; color: var(--ink-3); }
 .sheet__panel::-webkit-scrollbar { display: none; }
+@media (max-width: 720px) { .install ol { grid-template-columns: 1fr; gap: 16px; } }
