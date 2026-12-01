@@ -67,7 +67,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
   // Shell
-  const app = $('#app'), view = $('#view'), title = $('#title'), sheet = $('#sheet'), sheetBody = $('#sheetBody'), toastEl = $('#toast');
+  const app = $('#app'), scroller = $('#view'), view = $('#content'), title = $('#title'), ltitle = $('#ltitle'), sheet = $('#sheet'), sheetBody = $('#sheetBody'), toastEl = $('#toast');
   const TITLES = { domov: 'Domov', rezervacia: 'Tee time', turnaje: 'Turnaje', hra: 'Hra', ja: 'Ja' };
   let toastT;
   function toast(msg) { toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, 2200); }
@@ -75,17 +75,30 @@
   function closeSheet() { sheet.hidden = true; sheetBody.innerHTML = ''; }
   sheet.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeSheet(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
-  view.addEventListener('scroll', () => app.classList.toggle('scrolled', view.scrollTop > 4), { passive: true });
+  // Zoom the framed phone so the whole device fits the window on desktop
+  const device = $('.device');
+  const fit = () => device.style.setProperty('--z', Math.min(1, (innerHeight - 48) / 1000).toFixed(3));
+  fit(); addEventListener('resize', fit);
+
+  // Inline title and edge blur fade in as the large title scrolls away
+  let fadeRaf = 0;
+  const setFade = () => { fadeRaf = 0; const f = Math.max(0, Math.min(1, (scroller.scrollTop - 8) / 32)); app.style.setProperty('--fade', f.toFixed(3)); };
+  scroller.addEventListener('scroll', () => { if (!fadeRaf) fadeRaf = requestAnimationFrame(setFade); }, { passive: true });
+  const scrollPos = {};
+  let current = null;
 
   function route() {
     const tab = (location.hash || '#domov').slice(1);
     const name = TITLES[tab] ? tab : 'domov';
-    title.textContent = TITLES[name];
+    if (current) scrollPos[current] = scroller.scrollTop;
+    const same = current === name;
+    current = name;
+    title.textContent = ltitle.textContent = TITLES[name];
     document.querySelectorAll('.tabs a').forEach((a) => { if (a.dataset.tab === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     closeSheet();
     RENDER[name]();
-    view.scrollTop = 0;
-    app.classList.remove('scrolled');
+    scroller.scrollTop = same ? 0 : (scrollPos[name] || 0);
+    setFade();
   }
   window.addEventListener('hashchange', route);
 

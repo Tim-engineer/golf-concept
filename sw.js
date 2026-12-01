@@ -1,9 +1,9 @@
 // Network first so edits show at once, cache as the offline fallback.
-const CACHE = 'skga-v3';
+const CACHE = 'skga-v4';
 const PRECACHE = [
   './', 'index.html', 'turnaje.html', 'turnaj.html', 'rebricky.html', 'ihriska.html', 'aktuality.html', 'asociacia.html',
   'styles.css', 'app.js', 'manifest.webmanifest', 'img/skga-logo.svg', 'img/icon-192.png',
-  'caddie/', 'caddie/caddie.css?v=4', 'caddie/caddie.js?v=4'
+  'caddie/', 'caddie/caddie.css?v=6', 'caddie/caddie.js?v=6'
 ];
 
 self.addEventListener('install', (e) => {
