@@ -333,3 +333,5 @@ body { display: grid; grid-template-columns: minmax(0, 520px) auto; justify-cont
 .promo__x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .steps { padding: 8px 0; }
 .steps span { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+
+html, body, button, a, input, label { touch-action: manipulation; }
