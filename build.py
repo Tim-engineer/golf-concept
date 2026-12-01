@@ -2,14 +2,12 @@
 """Writes the static pages from one shared header and footer. Run: python3 build.py"""
 import os
 
-V = '8'
+V = '10'
 
-MARK = '''<svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
-        <circle cx="20" cy="20" r="19" fill="var(--inv)"/>
-        <circle cx="20" cy="20" r="14.5" fill="none" stroke="var(--on-inv)" stroke-opacity=".35" stroke-width="1"/>
-        <path d="M19 9v19" stroke="var(--on-inv)" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M19.9 9.6l9.1 3.9-9.1 3.9z" fill="var(--accent)"/>
-        <ellipse cx="19" cy="29" rx="7" ry="2.2" fill="var(--on-inv)" fill-opacity=".35"/>
+MARK = '''<svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="var(--inv)"/>
+        <path d="M19.7 10.1A4.25 4.25 0 1 0 16 16.5a4.25 4.25 0 1 1-3.7 6.4" fill="none" stroke="var(--on-inv)" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="20.6" cy="9.4" r="2.6" fill="var(--accent)"/>
       </svg>'''
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -42,7 +40,7 @@ HEAD = '''<!doctype html>
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="styles.css?v=@@V@@">
 </head>
 <body>
@@ -79,19 +77,18 @@ FOOT = '''
 </main>
 
 <footer class="foot" id="kontakt">
+  <div class="wrap foot__lead">
+    <p class="foot__big">Golf na Slovensku, <span>od prvého odpalu po reprezentáciu.</span></p>
+    <div class="brand brand--foot">@@MARK@@<span class="brand__text"><b>SKGA</b><span>Slovenská golfová asociácia</span></span></div>
+  </div>
   <div class="wrap foot__grid">
     <div>
-      <div class="brand brand--foot">@@MARK@@<span class="brand__text"><b>SKGA</b><span>Slovenská golfová asociácia</span></span></div>
-      <p>Nám. SNP 7127/2<br>811 06 Bratislava</p>
-      <p class="mono">sekretariat@example.sk<br>+421 2 0000 0000</p>
-    </div>
-    <div>
       <h3>Hráči</h3>
-      <a href="turnaje.html">Turnaje</a><a href="rebricky.html">Rebríčky</a><a href="index.html#find">Overenie HCP</a><a href="ihriska.html">Kde hrať</a>
+      <a href="turnaje.html">Turnaje</a><a href="rebricky.html">Rebríčky</a><a href="index.html#find">Overenie HCP</a><a href="ihriska.html">Kde hrať</a><a href="index.html#caddie">Aplikácia Caddie</a>
     </div>
     <div>
       <h3>Asociácia</h3>
-      <a href="asociacia.html">Reprezentácia</a><a href="asociacia.html">Dokumenty</a><a href="asociacia.html#mladez">Mládež</a><a href="asociacia.html">2 % z dane</a>
+      <a href="asociacia.html">Reprezentácia</a><a href="asociacia.html#mladez">Mládež</a><a href="asociacia.html">Dokumenty</a><a href="asociacia.html">Pravidlá golfu</a><a href="asociacia.html">2 % z dane</a>
     </div>
     <div>
       <h3>Transparentnosť</h3>
@@ -99,12 +96,19 @@ FOOT = '''
         <summary>Verejné zdroje 2026</summary>
         <p>Uznaný šport: 491 439 EUR<br>Národný športový projekt: 32 000 EUR<br>Podpora trénerov mládeže: 43 034 EUR</p>
       </details>
-      <a href="asociacia.html">Zákon o športe</a><a href="asociacia.html">Cookies</a>
+      <a href="asociacia.html">Zákon o športe</a><a href="asociacia.html">Ochrana údajov</a><a href="asociacia.html">Cookies</a>
+    </div>
+    <div>
+      <h3>Kontakt</h3>
+      <p>Nám. SNP 7127/2<br>811 06 Bratislava</p>
+      <p class="mono">sekretariat@example.sk<br>+421 2 0000 0000</p>
     </div>
   </div>
   <div class="wrap foot__base">
     <span>© 2026 Slovenská golfová asociácia</span>
+    <span class="dot">Prihlasovanie na sezónu 2027 je otvorené</span>
     <span class="tag">Koncept · ukážkové dáta</span>
+    <span class="foot__mono">Bratislava · Slovensko</span>
   </div>
 </footer>
 
@@ -185,7 +189,7 @@ INDEX = '''
   <div class="wrap hero__in">
     <div class="hero__copy">
       <p class="eyebrow eyebrow--on">Sezóna 2027 · 31 klubov · 9 412 registrovaných hráčov</p>
-      <h1>Slovenský golf<br>na jednom <em>mieste</em>.</h1>
+      <h1>Slovenský golf<br><em>na jednom mieste.</em></h1>
       <form class="find" id="find" role="search" autocomplete="off">
         <div class="find__box">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm9 2l-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
