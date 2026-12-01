@@ -394,7 +394,7 @@
       '</div></section>' +
       '<section class="sec"><div class="sec__h"><h2>Nastavenia</h2></div><div class="group">' +
         '<div class="row"><div class="row__main"><b>Vzhľad</b></div><div class="seg" role="group" aria-label="Vzhľad" style="min-width:210px">' + [['system', 'Systém'], ['light', 'Svetlý'], ['dark', 'Tmavý']].map(([k, l]) => '<button data-theme-set="' + k + '" aria-pressed="' + (theme === k) + '">' + l + '</button>').join('') + '</div></div>' +
-        [['tee', 'Pripomienky tee time'], ['tours', 'Nové turnaje a uzávierky'], ['hcp', 'Zmena HCP']].map(([k, l]) => '<div class="row"><div class="row__main"><b>' + l + '</b></div><button class="switch" role="switch" aria-label="' + l + '" aria-checked="' + !!S.notif[k] + '" data-notif="' + k + '"></button></div>').join('') +
+        [['tee', 'Pripomienky tee time'], ['tours', 'Nové turnaje a uzávierky'], ['hcp', 'Zmena HCP']].map(([k, l]) => '<div class="row"><div class="row__main"><b>' + l + '</b></div><input type="checkbox" switch class="nswitch" aria-label="' + l + '"' + (S.notif[k] ? ' checked' : '') + ' data-notif="' + k + '"></div>').join('') +
         '<button class="row" data-install><div class="row__main"><b>Pridať na plochu</b><small id="installSub">Caddie funguje ako aplikácia aj bez App Store</small></div>' + CHEV + '</button>' +
         '<button class="row" data-reset><div class="row__main"><b style="color:var(--bad)">Obnoviť ukážkové dáta</b></div></button>' +
       '</div></section>' +
@@ -406,7 +406,7 @@
       if (v === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v;
       RENDER.ja();
     }));
-    view.querySelectorAll('[data-notif]').forEach((b) => b.addEventListener('click', () => { S.notif[b.dataset.notif] = !S.notif[b.dataset.notif]; save(); b.setAttribute('aria-checked', S.notif[b.dataset.notif]); }));
+    view.querySelectorAll('[data-notif]').forEach((b) => b.addEventListener('change', () => { S.notif[b.dataset.notif] = b.checked; save(); }));
     $('[data-install]', view).addEventListener('click', install);
     $('[data-reset]', view).addEventListener('click', () => openSheet('<h2 id="sheetTitle">Obnoviť ukážkové dáta?</h2><p>Vymažú sa vaše skúšobné rezervácie, prihlásenia a kolá.</p><button class="btn btn--block btn--danger" data-yes>Obnoviť</button><button class="btn btn--block" data-close>Zrušiť</button>',
       (root) => $('[data-yes]', root).addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = '#domov'; location.reload(); })));
