@@ -272,10 +272,11 @@ input[type="search"]::placeholder { color: var(--ink-2); opacity: .8; }
 /* Courses */
 .where { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); gap: 24px; align-items: start; }
 .map { background: var(--surface); border-radius: var(--r); padding: 16px; display: grid; gap: 16px; }
-#map { display: block; width: 100%; height: auto; }
+#map { display: block; width: 100%; height: auto; overflow: visible; }
 .map__land { fill: color-mix(in srgb, var(--accent) 9%, var(--surface)); stroke: color-mix(in srgb, var(--accent) 45%, var(--surface)); stroke-width: 1.5; stroke-linejoin: round; }
 .map__dots { fill: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
 .map__ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: .5; transform-box: fill-box; transform-origin: center; }
+.map__cdot { fill: var(--ink-2); }
 .map__city { fill: var(--ink-2); font: 500 11px var(--mono); }
 .map__pin { cursor: pointer; }
 .map__pin circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
