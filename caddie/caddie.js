@@ -424,7 +424,7 @@
     navigator.serviceWorker.register('../sw.js').catch(() => {});
   }
   const hint = $('#installHint');
-  if (hint && !window.isSecureContext) hint.textContent = 'Inštalácia funguje na HTTPS alebo localhost';
+  if (hint && !window.isSecureContext) hint.textContent = 'Inštalácia na plochu funguje len cez HTTPS. Táto ukážka beží na lokálnej adrese, preto sa otvorí ako záložka.';
 
   route();
 })();

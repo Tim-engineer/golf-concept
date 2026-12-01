@@ -27,7 +27,7 @@
 })();
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="caddie.css?v=10">
+<link rel="stylesheet" href="caddie.css?v=11">
 </head>
 <body>
 
@@ -42,7 +42,16 @@
     <div><dt>Hra</dt><dd>Skóre po jamkách, Stableford a rany navyše podľa HCP, odoslanie zapisovateľovi.</dd></div>
     <div><dt>Profil</dt><dd>Digitálna členská karta, stav členského, vývoj HCP a štatistiky.</dd></div>
   </dl>
-  <p class="pitch__foot"><a href="../index.html">← Späť na web SKGA</a><span id="installHint">Na telefóne: Zdieľať → Pridať na plochu</span></p>
+  <section class="install" aria-labelledby="installT">
+    <h2 id="installT">Nainštalujte si Caddie na iPhone</h2>
+    <ol class="install__steps">
+      <li><span class="install__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg></span><span>Otvorte túto stránku v Safari a ťuknite na <b>Zdieľať</b> v spodnej lište.</span></li>
+      <li><span class="install__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8m-4-4h8"/></svg></span><span>Posuňte zoznam nižšie a vyberte <b>Pridať na plochu</b>.</span></li>
+      <li><span class="install__ico install__ico--app"><img src="../img/icon-192.png" alt="" width="40" height="40"></span><span>Ťuknite na <b>Pridať</b>. Caddie sa otvára z plochy ako aplikácia, na celú obrazovku.</span></li>
+    </ol>
+    <p class="install__note" id="installHint">Android: v Chrome ponuka <b>⋮</b> → <b>Nainštalovať aplikáciu</b>.</p>
+  </section>
+  <p class="pitch__foot"><a href="../index.html">← Späť na web SKGA</a></p>
 </aside>
 
 <div class="device">
@@ -78,6 +87,6 @@
   <img class="device__bezel" src="../img/iphone-frame.png?v=2" alt="" aria-hidden="true">
 </div>
 
-<script src="caddie.js?v=9"></script>
+<script src="caddie.js?v=10"></script>
 </body>
 </html>
