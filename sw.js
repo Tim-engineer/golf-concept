@@ -1,5 +1,5 @@
 // Network first so edits show at once, cache as the offline fallback.
-const CACHE = 'skga-v17';
+const CACHE = 'skga-v18';
 const PRECACHE = [
   './', 'index.html', 'turnaje.html', 'turnaj.html', 'rebricky.html', 'ihriska.html', 'aktuality.html', 'asociacia.html',
   'styles.css?v=13', 'app.js', 'manifest.webmanifest', 'img/skga-logo.svg', 'img/icon-192.png',
