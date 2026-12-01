@@ -21,10 +21,13 @@
   } catch (e) {}
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   if (standalone) document.documentElement.classList.add('standalone');
+  // Face ID iPhones (tall screens) report a 0 bottom inset on the first frame; pin the known 34
+  var s = screen, tall = Math.max(s.width, s.height) / Math.min(s.width, s.height) > 2;
+  if (standalone && tall && /iPhone/.test(navigator.userAgent)) document.documentElement.classList.add('homebar');
 })();
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="caddie.css?v=8">
+<link rel="stylesheet" href="caddie.css?v=9">
 </head>
 <body>
 

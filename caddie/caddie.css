@@ -101,6 +101,7 @@ body { display: grid; grid-template-columns: minmax(0, 520px) auto; justify-cont
 .standalone .device { width: auto; height: 100%; zoom: 1; filter: none; position: fixed; inset: 0; }
 .standalone .device__bezel, .standalone .sbar, .standalone .home { display: none; }
 .standalone .app { inset: 0; width: auto; height: auto; border-radius: 0; --top-pad: max(12px, env(safe-area-inset-top, 0px)); --bot-pad: max(8px, env(safe-area-inset-bottom, 0px)); }
+.homebar .app { --bot-pad: max(34px, env(safe-area-inset-bottom, 0px)); }
 
 /* App chrome, modeled on iOS 26: large title that scrolls away, inline title on a soft edge blur, floating glass tab bar */
 .app { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
