@@ -61,7 +61,7 @@ svg { display: block; }
 .num { font-variant-numeric: tabular-nums; }
 
 /* Desktop stage: pitch on the left, the app in a phone frame on the right */
-body { display: grid; grid-template-columns: minmax(0, 520px) auto; justify-content: center; align-items: center; gap: 80px; padding: 24px max(24px, env(safe-area-inset-right, 0px)) 24px max(24px, env(safe-area-inset-left, 0px)); min-height: 100vh; }
+body { display: grid; grid-template-columns: minmax(0, 520px) auto; justify-content: center; align-items: center; gap: 80px; padding: 24px max(24px, env(safe-area-inset-right, 0px)) 24px max(24px, env(safe-area-inset-left, 0px)); height: auto; min-height: 100%; }
 .pitch { display: grid; gap: 24px; }
 .pitch__brand { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--ink-2); }
 .pitch__brand b { color: var(--ink); font-weight: 600; margin-right: 4px; }
