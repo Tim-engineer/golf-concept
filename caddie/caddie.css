@@ -76,12 +76,11 @@ body { display: grid; grid-template-columns: minmax(0, 520px) auto; justify-cont
 .pitch__foot a { color: var(--ink); font-weight: 500; }
 .install { display: grid; gap: 16px; padding-top: 24px; border-top: 1px solid var(--line); }
 .install h2 { font: 600 16px/1.2 var(--sans); }
-.install ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; counter-reset: step; }
-.install li { display: grid; gap: 4px; align-content: start; counter-increment: step; }
-.install svg { width: 24px; height: 24px; margin-bottom: 8px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.install ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.install li { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 8px; align-content: start; }
+.install svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .install b { font-weight: 600; }
-.install b::before { content: counter(step) ". "; color: var(--ink-2); font-weight: 500; }
-.install span { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.install span { grid-column: 1 / -1; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 
 /* Desktop: the app sits in an iPhone 17 Pro Max bezel (1470 x 3000 art, screen 1320 x 2866 at 3x), zoomed to fit the window */
 .device { position: sticky; top: 24px; align-self: start; width: 490px; height: 1000px; zoom: var(--z, 1); filter: drop-shadow(0 40px 60px rgb(0 0 0 / .22)); }
