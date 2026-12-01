@@ -217,7 +217,7 @@ body { display: grid; grid-template-columns: minmax(0, 520px) auto; justify-cont
 /* Booking */
 .days { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
 .days::-webkit-scrollbar { display: none; }
-.day { flex: none; width: 56px; height: 64px; display: grid; align-content: center; justify-items: center; gap: 4px; padding: 0; border-radius: 16px; background: var(--surface); }
+.day { flex: none; width: 60px; height: 60px; display: grid; align-content: center; justify-items: center; gap: 4px; padding: 0; border-radius: 50%; background: var(--surface); }
 .day small { font: 500 11px/1 var(--sans); color: var(--ink-2); text-transform: uppercase; }
 .day b { font: 600 20px/1 var(--sans); font-variant-numeric: tabular-nums; }
 .day[aria-pressed="true"] { background: var(--inv); color: var(--on-inv); }
